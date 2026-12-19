@@ -1,6 +1,6 @@
 # Code credits
 
-AgentHub by Karim Eldamaty · Preview 0.5 · 18 December 2026
+AgentHub by Karim Eldamaty · Preview 0.5.1 · 19 December 2026
 
 Copyright 2026 Karim Eldamaty. His original AgentHub code uses [Apache 2.0](KarimEldamaty/LICENSE) with this [notice](KarimEldamaty/NOTICE).
 

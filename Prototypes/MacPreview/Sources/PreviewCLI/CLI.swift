@@ -4,7 +4,7 @@ import DemoModel
 @main
 enum CLI {
     static let usage = """
-    agenthub-preview 0.5.0   Offline tools for project instructions
+    agenthub-preview 0.5.1   Offline tools for project instructions
 
       agenthub-preview doctor                 Check this offline build
       agenthub-preview agents                 List target IDs
@@ -44,7 +44,7 @@ enum CLI {
             send(["usage":usage],usage)
         case "doctor":
             let ready = (try? StarterSelection().text())?.hasPrefix("# Project instructions") == true
-            send(["mode":"offline","version":"0.5.0","authentication":"not_required","builtInTemplates":ready,
+            send(["mode":"offline","version":"0.5.1","authentication":"not_required","builtInTemplates":ready,
                   "network":false,"agents":StarterSelection.targets.count],
                  ready ? "Offline · Ready · Six targets · No account required" : "Templates unavailable",ok:ready)
             if !ready { exit(1) }
