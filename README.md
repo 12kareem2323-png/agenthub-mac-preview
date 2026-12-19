@@ -1,36 +1,77 @@
-# AgentHub for Mac
+# AgentHub for Mac, iPhone and iPad
 
-**Karim Eldamaty · Preview 0.4**  
-Built with Codex
+**Karim Eldamaty · Open-source preview 0.5 · 19 December 2026**
 
-I work on several projects on the same Mac. The folders are easy enough to find. The part I keep losing is which chat goes with which project and which account I was using. I built AgentHub to keep those choices together.
+I work on several projects on one Mac. When I come back to a project, I want to know which folder to open, which account to use and where I left my question. AgentHub keeps those choices together.
 
-[![AgentHub on the Mac with a sample phone inbox](Cover.jpg)](https://github.com/12kareem2323-png/agenthub-mac-preview/raw/refs/heads/main/AgentHub.mp4)
+[Try the interactive demo](https://12kareem2323-png.github.io/agenthub-mac-preview/) · [Build the app](#build-and-verify) · [Read the security review](Docs/SECURITY_REVIEW_05.md) · [Explore 220 project references](Docs/Research/README.md)
 
-[Watch or download the 52-second video](https://github.com/12kareem2323-png/agenthub-mac-preview/raw/refs/heads/main/AgentHub.mp4) · [English captions](AgentHub.vtt) · [Illustrated guide](Walkthrough.pdf)
+[Watch the 52-second tour](https://12kareem2323-png.github.io/agenthub-mac-preview/Showcase/tour/) · [Six-page guide](Showcase/tour/GettingStarted.pdf) · [English captions](Showcase/tour/Walkthrough.vtt) · [Download the video](https://github.com/12kareem2323-png/agenthub-mac-preview/raw/refs/heads/main/Showcase/tour/Walkthrough.mp4)
 
-## One project, two accounts
+![AgentHub running with sample Mac projects](Showcase/media/mac.png)
 
-Wallet Studio is an example project. I want to ask which balance should go first on the home screen. I can pick the project, choose the right account label and write the question. If I switch accounts, I get a separate draft. When I come back, the first question is still there until I quit the app.
+## Try it without signing in
 
-![The Wallet Studio project and its own draft under a sample account](Project.png)
+1. Open **AgentHub Preview.app** from Finder and unlock it through Apple's prompt. Choose **Explore samples** and open **Wallet Studio**.
+2. Choose **Improve** and type “How can I show the available balance and the total clearly?” Use **Preview full request** to check exactly what you would copy. Try **Shift–Command–F** for more room.
+3. Open **Team inbox**. Choose a question, try a reply, review it and undo it. A handoff to Sam or Noor changes the example on this device. No message is sent.
+4. In **Local AI**, select **Use an example** and **Tidy spacing**. This works without downloading a model. If you have the optional local engine, [choose an appropriate model](Docs/LOCAL_AI.md) to try summaries, tags, team suggestions, replies or wording changes.
 
-I can search the project list, give the editor more room or hide account names while sharing the screen. Before I use Codex, AgentHub asks me to check the account in the desktop app. I still decide when to send the request. Choosing a label in AgentHub doesn’t switch the receiving app’s login.
+For a browser-only walkthrough, open the repository’s [index.html](index.html) locally. The [showcase instructions](Showcase/README.md) include a one-command build and the browser checks. All three demos use examples and work offline.
 
-## When I step away
+## Use your Mac projects
 
-The Mac app opens locked and uses Apple’s Touch ID or Mac password prompt. Switching apps locks the workspace, as does five minutes without input. I can switch to Finder, copy a folder path and unlock again without losing the form. The lock protects AgentHub’s windows. It doesn’t encrypt shortcut files or clear the clipboard.
+- Press **Command–N** to save a nickname and a folder path or supported chat link. In Finder, **Option–Command–C** copies a selected folder's path. Your form can survive a trip to Finder. Check the shortcut before saving.
+- Press **Command–Comma** to manage account labels. Paste one name per line, optionally with a workspace such as `Study | Engineering`. Select a default or use a different account for one project. A label is a local preference. Use the separate **Continue with ChatGPT** flow for an eligible OpenAI sign-in.
+- Use **Command–F** to search. Each project and account has its own draft. Personal drafts stay in memory until you quit or remove their destination. Leaving samples clears the sample drafts.
+- Check the active account in the receiving desktop client. AgentHub can open Codex with a built-in prompt or copy your custom text for you to paste. You choose when to send. The Mac clipboard may be visible to other apps.
+- Press **Control–Command–L** to lock. Leaving the app and five minutes of inactivity also lock the workspace. The interface lock does not encrypt shortcut metadata.
 
-[See the Mac lock screen](Lock.png)
+## What works on each device
 
-## What works on a phone
+| Surface | Available in this preview | Boundary |
+| --- | --- | --- |
+| Mac, macOS 14+ | Shortcuts, account labels, optional OpenAI sign-in, draft review, comparisons, a timed keep-awake option and local writing support | No project scanning, arbitrary file changes or automatic cloud quota monitoring |
+| [iPhone and iPad](Prototypes/PhonePreview/README.md), iOS and iPadOS 17+ | Native device unlock, account switching, team filters, drafts, reviewed replies, Undo, compact and split layouts | The inbox runs on example data. There is no AgentHub device bridge or cloud sync |
+| [Optional CLI](Prototypes/MacPreview/Sources/PreviewCLI/CLI.swift) | Built-in checks and example output | No personal project list, account tokens or remote shell |
+| [Web demo](Showcase/README.md) | Try account switching, the team inbox and memory profiles | Results are simulated. The browser does not scan the computer |
 
-The [iPhone](Reply.png) and [iPad](iPad.png) previews let me try answering a sample question, review it and undo the answer. The video shows the shared interface running on the Mac. No agent received the example reply.
+For live work away from your Mac, see [OpenAI's remote connection instructions](https://learn.chatgpt.com/docs/remote-connections). The host needs to be online and awake. The AgentHub timer can prevent idle sleep for a limited period. It cannot wake a sleeping Mac.
 
-Live access is separate. On supported devices, [ChatGPT’s remote connections](https://learn.chatgpt.com/docs/remote-connections) let you pair with an awake Mac. The timer in AgentHub can delay idle sleep. It can’t wake a sleeping Mac from another country.
+## Build and verify
 
-## What I tested
+Use current Apple developer tools with Swift 6, the macOS SDK and Python 3. The Mac app and optional CLI are universal binaries for Apple silicon and Intel. The standard package uses no external Swift packages. Run from a clean checkout.
 
-I checked the Mac build on Apple silicon and ran its Intel version through Rosetta. The Mac target is macOS 14 or later. The new account flow has controlled tests for the OpenAI sign-in return and Mac Keychain. A real account sign-in and physical phone tests still need checking.
+```bash
+cd Prototypes/MacPreview
+bash Scripts/test.sh
+bash Scripts/build.sh "$PWD/LocalBuild"
+bash Scripts/cli.sh "$PWD/LocalBuild/Optional CLI"
+bash Scripts/check-ui.sh
+open "$PWD/LocalBuild/AgentHub Preview.app"
+```
 
-This repository is a demo with fictional data. It contains the video, captions, guide and screenshots. It doesn’t include an installer. [These open-source projects helped me build the preview.](INSPIRATION.md)
+For a busy Mac, set `export AGENTHUB_BUILD_JOBS=1` before building. The scripts default to two compiler workers. This setting has no effect on model inference. Use a new output directory for a second build. The scripts preserve earlier applications. The local build uses an ad-hoc signature. Developer ID signing and notarisation are still needed before general binary distribution.
+
+For a model-capable build, follow [the local engine instructions](Docs/LOCAL_AI.md) from the repository root. The engine is optional. Model files are never bundled or installed automatically. The app can verify a matching file you select or request a fixed download after confirmation.
+
+For iOS, open [AgentHubPhone.xcodeproj](Prototypes/PhonePreview/AgentHubPhone.xcodeproj) in Xcode. Keep MacPreview beside PhonePreview because both targets use the same SwiftUI source. See [the device and simulator guide](Prototypes/PhonePreview/README.md).
+
+From the repository root, run `python3 Checks/check-preview.py` with Node 22 or later to check the site, documentation, app versions and source index. Run `uv run Registry/check.py` for the registry fixtures. See [how to repeat each check](TESTING.md).
+
+## Project notes
+
+| Topic | Documentation |
+| --- | --- |
+| Architecture and review findings | [Current architecture](ARCHITECTURE.md) and [decision records](Docs/DECISIONS.md) |
+| Scope and handling of private data | [Security review](Docs/SECURITY_REVIEW_05.md), [privacy](PRIVACY.md) and [threat model](THREAT_MODEL.md) |
+| Verification and release status | [Tests](TESTING.md) and [changes](CHANGELOG.md) |
+| Research and design | [15 decisions](Docs/Research/README.md), [source-line matrix](Docs/Research/matrix.csv) and [prioritised backlog](Docs/Research/BACKLOG.md) |
+| Proposed support for additional clients | [Registry](REGISTRY.md), [early research](Docs/RESEARCH.md) and [phone and cloud proposal](Docs/PHONE_AND_CLOUD.md) |
+| Earlier walkthrough | [Preview 0.4 video](https://github.com/12kareem2323-png/agenthub-mac-preview/raw/refs/heads/main/AgentHub.mp4), [captions](https://github.com/12kareem2323-png/agenthub-mac-preview/blob/main/AgentHub.vtt) and [illustrated guide](https://github.com/12kareem2323-png/agenthub-mac-preview/blob/main/Walkthrough.pdf) |
+
+## Licence and credits
+
+Copyright 2026 Karim Eldamaty. Original AgentHub code is licensed under [Apache 2.0](LICENSE). See the [NOTICE](NOTICE) and [upstream credits and changes](Prototypes/MacPreview/Support/Licenses/CREDITS.md) for incorporated open-source work. Model weights are separate. Built with Codex.
+
+AgentHub is a working title. [An existing Mac app](https://www.agenthubmac.com/), [a configuration app for Xcode](https://apps.apple.com/sg/app/agenthub-for-xcode/id6802938470?mt=12) and [a separate CLI](https://wiki.theagenthub.app/CLI-Reference) already use similar names. Review the final name before distributing a product. This is an independent preview.

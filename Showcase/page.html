@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+  <meta name="referrer" content="no-referrer">
+  <meta name="author" content="Karim Eldamaty">
+  <meta name="theme-color" content="#093b3c">
+  <meta name="description" content="Organise local projects, separate ChatGPT accounts and try small writing tasks on your Mac. Explore AgentHub with an interactive, offline demo.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AgentHub · One Mac. Many projects.">
+  <meta property="og:description" content="Try the project switcher, team inbox and optional local writing tools with sample data. No account needed.">
+  <meta property="og:image" content="https://12kareem2323-png.github.io/agenthub-mac-preview/Showcase/media/mac.png">
+  <meta property="og:image:width" content="1700">
+  <meta property="og:image:height" content="1102">
+  <meta property="og:image:alt" content="AgentHub showing a draft and its chosen account in the Wallet Studio sample project.">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>AgentHub · A workspace for Mac projects</title>
+  <link rel="icon" href="{{MARK}}">
+  <style>{{CSS}}</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="home">
+    <div class="wrap nav">
+      <a href="#home" class="wordmark" aria-label="AgentHub home"><img src="{{MARK}}" alt="" width="36" height="36">AgentHub</a>
+      <nav aria-label="Explore AgentHub"><a href="#demo">Try it</a><a href="#tour">Screens</a><a href="#guide">How it works</a><a href="#research">Research</a></nav>
+      <a class="source-link" href="{{REPO}}"><span data-icon="git"></span>GitHub <span data-icon="external"></span></a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="headline">
+      <div class="ridge" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow light"><span class="beacon"></span> Open source · Preview 0.5</p>
+          <h1 id="headline">One Mac.<br><em>Many projects.</em></h1>
+          <p class="intro">Keep the right ChatGPT account and draft with each project. Pick up a request in Codex or finish a small writing task on your Mac.</p>
+          <div class="cta-line"><a class="button white" href="#demo">Try the demo <span data-icon="forward"></span></a><a class="hero-link" href="#build">Build the app <span data-icon="down"></span></a></div>
+        </div>
+      </div>
+    </section>
+    <div class="platforms"><div class="wrap">
+      <span><span data-icon="mac"></span>macOS 14+ <small>Apple silicon &amp; Intel</small></span>
+      <span><span data-icon="phone"></span>iPhone <small>iOS 17+</small></span>
+      <span><span data-icon="ipad"></span>iPad <small>iPadOS 17+</small></span>
+      <span><span data-icon="code"></span>Apache 2.0</span>
+    </div></div>
+
+    <section id="demo" class="demo wrap section" aria-labelledby="demoTitle">
+      <div class="section-head">
+        <div><p class="eyebrow">Interactive demo</p><h2 id="demoTitle">Try a day in AgentHub.</h2></div>
+        <p>Use the sample projects below. Your changes stay in this page until you reset or reload. No sign-in, model download or live connection.</p>
+      </div>
+      <div class="tour-tabs" role="group" aria-label="Choose a demo">
+        <button type="button" data-screen="draft" aria-pressed="true"><span data-icon="folder"></span>Mac projects</button>
+        <button type="button" data-screen="team" aria-pressed="false"><span data-icon="inbox"></span>Team inbox</button>
+        <button type="button" data-screen="local" aria-pressed="false"><span data-icon="cpu"></span>Local AI</button>
+      </div>
+      <div class="workbench">
+        <div class="work-header">
+          <div class="mini-brand"><img src="{{MARK}}" width="25" height="25" alt="">AgentHub <span class="sample">Demo</span></div>
+          <label class="profile"><span data-icon="person"></span><span class="sr">Sample account</span>
+            <select id="account"><option value="personal">Personal</option><option value="study">Study</option></select>
+          </label>
+          <button type="button" id="reset" title="Reset the demo" aria-label="Reset demo"><span data-icon="undo"></span><span>Reset</span></button>
+        </div>
+        <div id="stage"></div>
+        <div id="feedback" role="status" aria-live="polite"></div>
+      </div>
+      <noscript><p>Enable JavaScript to try the sample workspace. The guide and source links work without it.</p></noscript>
+      <p class="demo-note"><span data-icon="lock"></span>Use examples only. This page has no access to accounts, files, or other devices.</p>
+    </section>
+
+    <section id="tour" class="tour" aria-labelledby="tourTitle">
+      <div class="wrap section">
+        <div class="section-head">
+          <div><p class="eyebrow">Inside the apps</p><h2 id="tourTitle">See the actual screens.</h2></div>
+          <div class="tour-tabs switch" role="group" aria-label="Choose a screen">
+            <button type="button" data-device="mac" aria-pressed="true">Mac</button>
+            <button type="button" data-device="phone" aria-pressed="false">iPhone</button>
+            <button type="button" data-device="pad" aria-pressed="false">iPad</button>
+          </div>
+        </div>
+        <div class="feature-media" id="gallery">
+          <button type="button" class="zoom" aria-label="Enlarge the selected screenshot"><img id="screenshot" src="{{MAC}}" alt="AgentHub on Mac with a practice draft in Wallet Studio"><span class="zoom-label"><span data-icon="zoom"></span>Enlarge</span></button>
+          <div id="captions" aria-live="polite"></div>
+        </div>
+        <div class="cta-line tour-links">
+          <a class="button" href="https://12kareem2323-png.github.io/agenthub-mac-preview/Showcase/tour/"><span data-icon="play"></span>Watch the tour · 52s</a>
+          <a class="hero-link" href="https://12kareem2323-png.github.io/agenthub-mac-preview/Showcase/tour/GettingStarted.pdf">Six-page guide (PDF)<span data-icon="external"></span></a>
+        </div>
+        <dialog id="enlarged" aria-label="Expanded view of the app">
+          <form method="dialog"><button class="button" aria-label="Close screenshot" autofocus><span data-icon="x"></span>Close</button></form>
+          <div id="image-pane" role="region" tabindex="0" aria-label="Enlarged screenshot. Scroll for details.">
+            <img id="bigshot" alt="">
+          </div>
+        </dialog>
+      </div>
+    </section>
+
+    <section class="section wrap guide" id="guide" aria-labelledby="guideTitle">
+      <div class="section-head">
+        <div><p class="eyebrow">How it works</p><h2 id="guideTitle">What stays on your Mac?</h2></div>
+        <p>AgentHub is a launcher and drafting space. You choose which app receives your request, check the destination and send it yourself.</p>
+      </div>
+      <div class="flow">
+        <div class="source"><img src="{{MARK}}" width="54" height="54" alt=""><h3>AgentHub on Mac</h3><p>SwiftUI · App Sandbox</p><p>Project shortcuts live on the Mac. Drafts are held in memory for each project and account.</p></div>
+        <div class="destinations">
+          <article><span data-icon="cpu"></span><div><h3>Local writing help</h3><p>Opt in to a verified model. The optional llama.cpp engine processes the note in the app. It has no tools for changing files or approving requests.</p></div></article>
+          <article><span data-icon="person"></span><div><h3>ChatGPT and Codex</h3><p>Optional OpenAI sign-in uses a browser, a callback on this Mac and Keychain storage. Check the active desktop account before you open a chat or paste your draft.</p></div></article>
+          <article><span data-icon="phone"></span><div><h3>iPhone and iPad</h3><p>The companion uses Apple’s device authentication. The team queue is a practice space. For live work away from home use <a href="https://learn.chatgpt.com/docs/remote-connections">ChatGPT remote connections</a> where available and keep the Mac online and awake.</p></div></article>
+        </div>
+      </div>
+      <details class="technical"><summary>When a Codex limit interrupts work</summary><div><p>Choose <strong>Local AI → Codex limit</strong> and bring a short, non-sensitive note. You decide when to use the fallback. AgentHub does not read your live quota.</p><p>The Mac checks installed RAM, memory pressure, available space, power and temperature. Download a model from the fixed registry or choose an existing file. AgentHub checks its size and SHA-256 digest before use. You can leave the model off and tidy spacing with ordinary rules.</p><p>Only one generation runs at a time. You see the result as a suggestion and can undo it. The model is released after the job. <a href="{{REPO}}/blob/main/Docs/LOCAL_AI.md">Read the model guide</a>.</p></div></details>
+      <details class="technical"><summary>What can a teammate actually do?</summary><div><p>Try assigning a request to Sam, switching accounts or undoing a sample reply. This preview changes only the example queue on this device. It sends no message to a teammate, pairs no devices and grants no file access.</p><p>Switching accounts in AgentHub changes your saved project choice and draft. It cannot switch the account in another app. The app lock protects the interface and the preview makes no claim to encrypt a project folder.</p></div></details>
+    </section>
+
+    <section id="research" class="research" aria-labelledby="researchTitle">
+      <div class="wrap section">
+        <div class="section-head">
+          <div><p class="eyebrow">Design notes</p><h2 id="researchTitle">220 projects. 15 decisions.</h2></div>
+          <p>Explore the source lines behind this release. Each entry records a design idea, its origin and whether it informed this version or went into the backlog.</p>
+        </div>
+        <div class="filters">
+          <label><span class="sr">Search source notes</span><span data-icon="search"></span><input type="search" id="find" maxlength="84" placeholder="Search projects or ideas" autocomplete="off"></label>
+          <label><span class="sr">Theme</span><select id="theme"><option value="">All themes</option></select></label>
+          <label><span class="sr">Status</span><select id="status"><option value="">All notes</option><option value="included">Design inputs</option><option value="later">Backlog</option></select></label>
+        </div>
+        <div class="result-summary"><strong id="total" role="status"></strong><a href="{{REPO}}/blob/main/Docs/Research/README.md">Read all 15 decisions <span data-icon="external"></span></a></div>
+        <div id="sources"></div>
+        <div class="pager"><button type="button" id="prev"><span data-icon="back"></span>Previous</button><span id="page"></span><button type="button" id="next">Next<span data-icon="forward"></span></button></div>
+      </div>
+    </section>
+    <section class="build" id="build" aria-labelledby="buildTitle">
+      <div class="wrap section">
+        <div><p class="eyebrow light">Developer preview · 0.5</p><h2 id="buildTitle">Build it on your Mac.</h2>
+          <p>Start with the free source code. Use Xcode for the iPhone and iPad companion. The native model engine is an optional build, and model weights are separate.</p>
+          <div class="cta-line"><a class="button white" href="{{REPO}}#build-and-verify">Build instructions <span data-icon="external"></span></a><a class="hero-link" href="{{REPO}}">Source on GitHub</a></div>
+        </div>
+        <div class="steps">
+          <p><span>01</span>Download the source and open the project folder.</p>
+          <p><span>02</span>Build the Mac app. Open it and choose <strong>Explore samples</strong>.</p>
+          <p><span>03</span>Try a reply in <strong>Team inbox</strong> before adding any real accounts.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>AgentHub by Karim Eldamaty · Built with Codex</span><div><a href="{{REPO}}/blob/main/NOTICE">Credits</a><a href="{{REPO}}/blob/main/LICENSE">Licence</a><a href="{{REPO}}/blob/main/PRIVACY.md">Privacy</a><a href="#home">Top ↑</a></div></footer>
+  <script>{{SCRIPT}}</script>
+</body>
+</html>

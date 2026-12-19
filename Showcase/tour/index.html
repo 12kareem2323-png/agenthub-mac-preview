@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#093b3c">
+  <meta name="author" content="Karim Eldamaty">
+  <meta name="description" content="Watch a 52-second AgentHub tour. Jump to Mac projects, iPhone replies, the iPad view, local AI or locking the app.">
+  <link rel="icon" href="../media/agenthub.svg">
+  <link rel="stylesheet" href="tour.css">
+  <script defer src="tour.js"></script>
+  <title>The AgentHub tour · Mac, iPhone &amp; iPad</title>
+</head>
+<body>
+  <header><nav aria-label="AgentHub"><a href="../../index.html"><img src="../media/agenthub.svg" alt="" width="35" height="35">AgentHub</a>
+    <a href="../../index.html#demo">Try the demo <span aria-hidden="true">→</span></a></nav></header>
+  <main>
+    <p class="eyebrow">Preview 0.5 &nbsp; / &nbsp; 52 seconds</p>
+    <h1>From a Mac draft to a team reply</h1>
+    <p class="intro">See how to switch projects and accounts. The phone and iPad use a practice inbox. Nothing is sent to a teammate or a Mac.</p>
+    <div class="stage">
+      <div>
+        <video controls playsinline preload="metadata" poster="Cover.jpg" aria-label="AgentHub walkthrough" aria-describedby="about">
+          <source src="Walkthrough.mp4" type="video/mp4">
+          <track kind="captions" src="Walkthrough.vtt" srclang="en" label="English">
+          <a href="Walkthrough.mp4">Open the MP4</a>
+        </video>
+        <p id="about">Music and on-screen steps, with English captions.</p>
+        <p role="status" id="notice"></p>
+      </div>
+      <section aria-labelledby="chapters" hidden id="chapter-menu">
+        <h2 id="chapters">Play a chapter</h2>
+        <ol>
+          <li><button type="button" data-start="0"><span>0:00</span> Mac projects</button></li>
+          <li><button type="button" data-start="8"><span>0:08</span> Accounts and drafts</button></li>
+          <li><button type="button" data-start="16"><span>0:16</span> iPhone replies</button></li>
+          <li><button type="button" data-start="28"><span>0:28</span> Handoff and iPad</button></li>
+          <li><button type="button" data-start="36"><span>0:36</span> Local AI</button></li>
+          <li><button type="button" data-start="44"><span>0:44</span> Lock the app</button></li>
+        </ol>
+      </section>
+    </div>
+    <div class="links">
+      <a class="guide" href="GettingStarted.pdf">Read the guide (PDF)</a>
+      <a href="Walkthrough.mp4" download>Save video (MP4)</a>
+      <a href="Walkthrough.vtt" download>English captions (VTT)</a>
+    </div>
+    <details>
+      <summary>Read the walkthrough</summary>
+      <p>On the Mac, save a shortcut to a folder or a Codex chat. Pick an account label. Each account has a separate draft. Review the request before copying it and check the active account in Codex.</p>
+      <p>On iPhone, filter the sample inbox and open Wallet Studio. Start with a suggestion or type your own reply. Review and undo a sample reply. Nothing is sent.</p>
+      <p>Try a handoff to Sam. Only the sample inbox changes. On iPad, keep the list beside you or focus on one question.</p>
+      <p>At a Codex limit, choose Local AI. You decide what to download. Tidy spacing without a model and review the change before applying it.</p>
+      <p>Lock the app and use your device’s unlock prompt to come back. You can <a href="../../index.html#demo">try the demo</a> without an account.</p>
+    </details>
+  </main>
+  <footer>AgentHub by Karim Eldamaty</footer>
+</body>
+</html>
