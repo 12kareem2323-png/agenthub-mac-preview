@@ -1,5 +1,22 @@
 # Verification and milestone gates
 
+## Projects and portable drafts 0.5.1 · 19 December 2026
+
+These results cover build 6 on a 16 GB Apple M4 Mac. Sample projects kept the tests separate from personal data. For previous results on the model transfer and inference engine, see 0.5.0 below.
+
+| Area | Result and scope |
+| --- | --- |
+| Swift | 126 offline passes. The runner discovered 129 tests, including three opt-in checks it skipped. The four targets cover requests and team state, local compute, the workspace and login. |
+| Mac interface | 246 checks in the separate QA app, with 157 captures. The cases include a focus change at unlock, folder conflicts and undo, switching projects and labels, restoring a draft, oversized pastes and using a stale download decision. |
+| Sign-in checks | OpenAI discovery and public keys, the local callback address and an isolated Keychain add, read and update passed. A personal login was outside the test. |
+| Mac packaging | The installed app and optional CLI and their extracted ZIP copies passed the resource, signing and offline checks. The harness exercised arm64 natively and x86_64 under Rosetta, plus ten CLI checks. A clean build without the optional engine also passed these checks. Gatekeeper rejected public distribution of the locally signed app. |
+| iPhone and iPad | Ten interface tests passed on each of the iPhone 17e and iPad mini (A20 Pro) simulators on 27.3. Tests covered large text, the keyboard, account search and masking, task review, showing drafts, queue filtering, undo and a team handoff. The unsigned generic iOS device build compiled. The ordinary simulator build opened locked on both sizes. On the simulated iPhone, the Face ID check covered rejection, a successful match and locking again on return. |
+| Local model | Both manual inference tests stopped when macOS reported memory pressure and only 2,162 MiB of estimated headroom. The resource limits stayed in place. The 0.6B transfer was not repeated for this build. |
+| Browser | Chrome and WebKit each passed nine showcase viewports from 320 to 1,440 pixels and four player layouts. The tests checked keyboard navigation, motion settings, focus, accessibility rules, captions, backwards seeking and the no-video fallback. Both browsers played the full folder from a local file, found all 13 cues and returned to the demo. |
+| Media and research | The 52-second film decoded in full. All six guide pages were rendered and reviewed. Rebuilding the website from source reproduced the checked-in file. The review matched all 220 recorded source files and cited symbol positions across nine themes, 15 decisions and 98 backlog references. |
+
+The QA host emitted a sandbox warning about its own temporary bundle. Those tests continued to completion. Xcode skipped App Intents metadata because the app has no App Intents dependency. Automated accessibility checks cover a subset of VoiceOver behaviour. See [the security review](Docs/SECURITY_REVIEW_051.md) for the boundaries on project shortcuts, pasted text, account sessions and model consent.
+
 ## Team preview 0.5.0 · 19 December 2026
 
 Test host: Apple M4, 16 GB memory, macOS 27.3, Xcode 27.3 and Swift 6.4.4. Test data used example projects and accounts. The production app and the instrumented test apps are separate builds. The figures below count different kinds of evidence and should not be added together.

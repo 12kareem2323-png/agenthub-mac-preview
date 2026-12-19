@@ -1,26 +1,27 @@
 # AgentHub architecture
 
-## Preview 0.5 · 19 December 2026
+## Preview 0.5.1 · 19 December 2026
 
 A project in this preview is a shortcut. AgentHub knows a name, a folder path or chat reference and a choice of account. The user drafts a request, checks the destination and opens it in the desktop client. The Mac app has no general filesystem writer, command executor or model server.
 
 ### Executables and packages
 
-The [Swift package](Prototypes/MacPreview/Package.swift) builds two executables. The iPhone and iPad target compiles the same MobileUI sources directly. It includes neither the Mac credentials nor the inference engine.
+The [Swift package](Prototypes/MacPreview/Package.swift) builds two executables. The iPhone and iPad target compiles MobileUI and RequestCore directly. It includes neither the Mac credentials nor the inference engine.
 
 ```text
 AgentHubPreview (AppKit + SwiftUI)
   ├─ DemoModel            project rules, account choices, local saves and sample data
   ├─ ChatLogin            browser login, local return address, identity and Keychain
   ├─ MobileUI             Apple unlock, sample inbox, replies and team reviews
+  │    └─ RequestCore     request checks and templates also used by DemoModel
   └─ LocalCompute         input, consent, model catalogue, storage and job policy
        ├─ DemoModel       text checks
        └─ CInference      hardware checks and optional static llama.cpp runtime
 
 agenthub-preview (optional CLI) ── DemoModel
-AgentHubPhone (iOS and iPadOS) ── MobileUI + iOS privacy cover
+AgentHubPhone (iOS and iPadOS) ── MobileUI + RequestCore + iOS privacy cover
 
-Showcase/build.mjs ── model catalogue + research index + local media ── index.html
+Showcase/build.mjs ── request templates + model catalogue + research index + local media ── index.html
 ```
 
 A plain build resolves no external Swift packages. An optional, revision-pinned static engine enables on-device text jobs. CPU kernels are built separately for arm64 and x86_64. The browser demo reads no local hardware or model data. It embeds the catalogue when the site builds, then runs a simulation.
@@ -38,13 +39,20 @@ A plain build resolves no external Swift packages. An optional, revision-pinned 
 | Work after a cloud limit | Consent, memory and disk space can change while a model is being copied or run. | [LocalService](Prototypes/MacPreview/Sources/LocalCompute/NativeModel.swift) admits one job. The vault verifies bytes and checks disk reserve. The CPU worker checks cancellation and growth. Only a matching review can change the draft. | No model file or dependency is needed for the default build. [Compute tests](Prototypes/MacPreview/Tests/LocalComputeTests) cover refusal, transfer and memory limits. |
 | Try the web demo | Updating the page could send keyboard focus to an invisible target. Finishing a queue could loop back to saved work. | The demo restores focus to the relevant visible control, stops at the last answer and keeps Undo available. | [Browser checks](Showcase/check.cjs) include small screens, keyboard use, both motion settings and no external requests. |
 
+### Account and project boundaries in 0.5.1
+
+- [FolderBatch](Prototypes/MacPreview/Sources/DemoModel/FolderBatch.swift) parses a bounded string away from the UI thread. It produces suggestions and line numbers. The user’s final selection goes through the existing shortcut change set and history. The persistence format is unchanged.
+- [RequestCore](Prototypes/MacPreview/Sources/RequestCore/RequestCore.swift) imports Foundation. Its only inputs are strings and an intent. The Mac maps its typed errors to the existing preview errors. The website reads the templates at build time and checks the number and order of intents. The mobile target has no dependency on the Mac’s vault, network code or inference runtime.
+- [RequestPad](Prototypes/MacPreview/Sources/MobileUI/RequestPad.swift) holds a single editing session. The inbox stores only the draft under the account ID on dismissal. The review carries a unique ID. A lock or account switch invalidates both the visible session and any queued reopening from the tray. The normal app injects a writer gated by device state. The UI fixture injects a temporary pasteboard.
+- [LocalWorkspace](Prototypes/MacPreview/Sources/AgentHubPreview/LocalWorkspace.swift) gives each model choice a fresh decision ID and session ID. It rechecks inventory and eligibility on confirmation. Cancellation and old UI events cannot act on the next choice. The service remains responsible for final storage, digest and runtime checks.
+
 ### Remaining boundaries
 
 - The Mac window composes several panels. The shared mobile and compute modules do not import the window, account controller or command-line product. A later split of the Mac shell should follow a tested change in ownership.
 - The local engine is an optional native library within the Mac process. It unloads after each job. An OS-enforced memory ceiling and separate worker process would require different packaging and additional review.
 - Remote control, team identity, synchronisation and writes to project files are outside the current implementation. The companion cannot wake a sleeping Mac. The local timer can reduce idle sleep while the Mac is already awake.
 
-See [security review](Docs/SECURITY_REVIEW_05.md), [local AI](Docs/LOCAL_AI.md), [tests](TESTING.md) and [earlier decisions](Docs/DECISIONS.md).
+See [security review](Docs/SECURITY_REVIEW_051.md), [local AI](Docs/LOCAL_AI.md), [tests](TESTING.md) and [earlier decisions](Docs/DECISIONS.md).
 
 ## Earlier build 0.4
 

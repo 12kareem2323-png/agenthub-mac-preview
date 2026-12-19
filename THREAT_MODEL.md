@@ -1,10 +1,12 @@
 # Threat model
 
-## Preview 0.5
+## Preview 0.5.1
 
-Read the [current review](Docs/SECURITY_REVIEW_05.md) for each data boundary and the remaining risks. The highest-consequence action in this version is sending the wrong material to a different desktop account. A local sign-in, a label, a device unlock and the active identity in the separate desktop application can all differ. The app keeps personal text out of deep links, binds a review to one draft revision and tells the user when a clipboard copy is involved.
+Read the [current review](Docs/SECURITY_REVIEW_051.md) for each data boundary and the remaining risks. The highest-consequence action in this version is sending the wrong material to a different desktop account. A local sign-in, a label, a device unlock and the active identity in the separate desktop application can all differ. The app keeps personal text out of deep links, binds a review to one draft revision and tells the user when a clipboard copy is involved.
 
-A model download can be redirected. Only a single hop to the approved storage host and exact digest path is allowed. The final response must pass size and checksum verification. A change in host or path intentionally stops delivery. The user can still select a matching file in Finder.
+A phone request stays separate from the example inbox. The device owner must review each complete request before copying. The editor checks for common secrets, control characters and large input. Rejected pastes cannot submit the older text. A closed editor cannot authorise a new clipboard action. The system clipboard can still expose copied text, and the receiving account can differ from an AgentHub label.
+
+A confirmed model choice is valid for one decision in one visit. A model download can be redirected. Only a single hop to the approved storage host and exact digest path is allowed. The final response must pass size and checksum verification. A change in host or path intentionally stops delivery. The user can still select a matching file in Finder.
 
 Other failure cases include interruption during a save, a cancelled account callback, a corrupted model file, a misleading local suggestion, exhausted memory, a hidden editor and a discarded reply. Regression checks include changing a request and restoring the same words, changing the account, a rejected paste, a changed staging file, a terminal refresh error, pressure and a disappearing disk reserve. The model can only propose text. Pairing, remote writes, shared team roles and computer wake would introduce additional trust boundaries and remain separate design work.
 

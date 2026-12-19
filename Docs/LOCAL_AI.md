@@ -7,7 +7,7 @@ AgentHub can work on one small piece of text when your usual assistant is busy. 
 1. Open a project or use **Explore samples**. Select **Local AI** or press **Shift–Command–L**. The panel shows a copy of the current draft. Choose **Use an example** to try a second note. **Back to my note** restores your original text, even if you edited the example. Practice results cannot replace a project draft.
 2. For an immediate offline check, choose **Tidy spacing**. This uses text rules and requires no model. For your own note, check the preview and choose **Use in draft**. Undo returns the original text.
 3. To use a model, choose a size. Check file size, memory budget and free disk. **Download** asks before contacting Ollama and its storage service. **Use an existing file** lets you select a matching GGUF in Finder. Confirm to verify and copy it into the sandbox. The Finder file stays read-only.
-4. Choose **Local task** or **Codex limit**, then select a summary, tags, team suggestion, short reply or wording cleanup. Allow local processing for this session and run it. Closing the panel or locking the app clears the note from the panel and revokes consent.
+4. Choose **Local task** or **Codex limit**, then select a summary, tags, team suggestion, short reply or wording cleanup. Turn on **Allow local AI for this session** and choose **Run on Mac**. Closing the panel or locking the app clears the note from the panel and revokes consent.
 5. Check names, dates, amounts and meaning. A suggested team is only a suggestion. The local model cannot assign a ticket, send a message, verify an account, execute a command or edit a file. Applying a result changes the draft in this window. Accepting a draft in a different app remains your decision.
 
 **Prefer to skip the download?** Cancel the confirmation and carry on typing. There is no automatic installation or switch to another provider. You can remove a saved model with confirmation. If the existing file is a different quantisation or revision, its checksum will fail. A size or filename alone never authorises a model.
@@ -78,4 +78,4 @@ Only run the following command if you want to transfer **522,640,096 bytes**. Ru
 AGENTHUB_TEST_DOWNLOAD_06B=YES swift test --filter 'TransferTests/confirmedCatalogueDownload'
 ```
 
-Read the [security review](SECURITY_REVIEW_05.md) and [runtime notices](../Prototypes/MacPreview/Support/Licenses/llama.cpp/LICENSE). Model weights have their own terms and are not included in the repository or app.
+Read the [security review](SECURITY_REVIEW_051.md) and [runtime notices](../Prototypes/MacPreview/Support/Licenses/llama.cpp/LICENSE). Model weights have their own terms and are not included in the repository or app.

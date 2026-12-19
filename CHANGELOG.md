@@ -1,5 +1,15 @@
 # Changes
 
+## 0.5.1 · 19 December 2026 · Projects and portable drafts
+
+- Select several folders in Finder, paste their paths and review a checked list. Fix conflicting names in place. Undo all the additions together. The app stores shortcuts and leaves your folders alone.
+- Search by project, provider or visible account label. Use Command–J to switch between projects. Clearing a filter keeps your last edit on screen.
+- Write, review and copy requests on iPhone or iPad. Return to a request through Drafts. Choose between My queue and the full sample inbox, recover a filtered reply and keep typed text when presented with a quick reply.
+- Added a shared request formatter, account-label search, hidden-name checks and stale decision protection for clipboard actions and optional model transfers.
+- Moved note editing to the front of Local AI. The spacing preview and practice note work without a download. An oversized paste leaves your original note alone.
+- Added an offline build that keeps the demo, guide, video and captions together. The player has six chapters, a transcript that can follow playback and a readable fallback if video fails.
+- Updated the interactive demo, screen gallery, [security review](Docs/SECURITY_REVIEW_051.md) and [device test instructions](Prototypes/PhonePreview/README.md).
+
 ## 0.5.0 · 19 December 2026 · Team preview
 
 - Added a project start screen, a searchable sample workspace and a focused editor. Status messages use the window header. Clearing a draft keeps the same project selected.

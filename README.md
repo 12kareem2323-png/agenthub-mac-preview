@@ -1,10 +1,10 @@
 # AgentHub for Mac, iPhone and iPad
 
-**Karim Eldamaty · Open-source preview 0.5 · 19 December 2026**
+**Karim Eldamaty · Open-source preview 0.5.1 · 19 December 2026**
 
 I work on several projects on one Mac. When I come back to a project, I want to know which folder to open, which account to use and where I left my question. AgentHub keeps those choices together.
 
-[Try the interactive demo](https://12kareem2323-png.github.io/agenthub-mac-preview/) · [Build the app](#build-and-verify) · [Read the security review](Docs/SECURITY_REVIEW_05.md) · [Explore 220 project references](Docs/Research/README.md)
+[Try the interactive demo](https://12kareem2323-png.github.io/agenthub-mac-preview/) · [Build the app](#build-and-verify) · [Read the security review](Docs/SECURITY_REVIEW_051.md) · [Explore 220 project references](Docs/Research/README.md)
 
 [Watch the 52-second tour](https://12kareem2323-png.github.io/agenthub-mac-preview/Showcase/tour/) · [Six-page guide](Showcase/tour/GettingStarted.pdf) · [English captions](Showcase/tour/Walkthrough.vtt) · [Download the video](https://github.com/12kareem2323-png/agenthub-mac-preview/raw/refs/heads/main/Showcase/tour/Walkthrough.mp4)
 
@@ -22,17 +22,25 @@ For a browser-only walkthrough, open the repository’s [index.html](index.html)
 ## Use your Mac projects
 
 - Press **Command–N** to save a nickname and a folder path or supported chat link. In Finder, **Option–Command–C** copies a selected folder's path. Your form can survive a trip to Finder. Check the shortcut before saving.
+- For a group of folders, select them together in Finder and press **Option–Command–C**. In AgentHub, choose **Add several folders** or press **Shift–Command–N**. Paste the paths, review the names and tick the ones to keep. No folder is opened. One undo restores the list as it was.
 - Press **Command–Comma** to manage account labels. Paste one name per line, optionally with a workspace such as `Study | Engineering`. Select a default or use a different account for one project. A label is a local preference. Use the separate **Continue with ChatGPT** flow for an eligible OpenAI sign-in.
-- Use **Command–F** to search. Each project and account has its own draft. Personal drafts stay in memory until you quit or remove their destination. Leaving samples clears the sample drafts.
+- Use **Command–F** to find a project by name, provider or visible label. **Command–J** returns to the previous project. Select **Drafts** to see projects with unfinished text. Each project and account has its own draft. Personal drafts stay in memory until you quit or remove their destination. Leaving samples clears the sample drafts.
 - Check the active account in the receiving desktop client. AgentHub can open Codex with a built-in prompt or copy your custom text for you to paste. You choose when to send. The Mac clipboard may be visible to other apps.
 - Press **Control–Command–L** to lock. Leaving the app and five minutes of inactivity also lock the workspace. The interface lock does not encrypt shortcut metadata.
+
+## Write a request on iPhone or iPad
+
+1. Unlock AgentHub and choose a label at the top. **Compose** opens a private, temporary draft for that label. You can use it without connecting to a Mac.
+2. Choose **Ask**, **Improve**, **Change** or **Review** and type a question. A change request asks for a plan and approval before edits. A prompt cannot enforce the permissions of the app receiving it.
+3. Tap **Review request**. Read the complete message, including the added instructions. **Copy request** replaces this device’s clipboard. Check the project and account in ChatGPT, paste within two minutes, then decide whether to send. AgentHub sends nothing automatically.
+4. Return through **Drafts → Continue request**. The draft survives locking and switching labels in the running app. Quitting or iOS ending the process clears it. The separate **Team inbox** uses examples.
 
 ## What works on each device
 
 | Surface | Available in this preview | Boundary |
 | --- | --- | --- |
 | Mac, macOS 14+ | Shortcuts, account labels, optional OpenAI sign-in, draft review, comparisons, a timed keep-awake option and local writing support | No project scanning, arbitrary file changes or automatic cloud quota monitoring |
-| [iPhone and iPad](Prototypes/PhonePreview/README.md), iOS and iPadOS 17+ | Native device unlock, account switching, team filters, drafts, reviewed replies, Undo, compact and split layouts | The inbox runs on example data. There is no AgentHub device bridge or cloud sync |
+| [iPhone and iPad](Prototypes/PhonePreview/README.md), iOS and iPadOS 17+ | Device unlock, searchable local labels, reviewed clipboard requests, My queue, sample handoffs and replies, Undo, compact and split layouts | The inbox runs on example data. There is no AgentHub device bridge or cloud sync |
 | [Optional CLI](Prototypes/MacPreview/Sources/PreviewCLI/CLI.swift) | Built-in checks and example output | No personal project list, account tokens or remote shell |
 | [Web demo](Showcase/README.md) | Try account switching, the team inbox and memory profiles | Results are simulated. The browser does not scan the computer |
 
@@ -64,7 +72,7 @@ From the repository root, run `python3 Checks/check-preview.py` with Node 22 or 
 | Topic | Documentation |
 | --- | --- |
 | Architecture and review findings | [Current architecture](ARCHITECTURE.md) and [decision records](Docs/DECISIONS.md) |
-| Scope and handling of private data | [Security review](Docs/SECURITY_REVIEW_05.md), [privacy](PRIVACY.md) and [threat model](THREAT_MODEL.md) |
+| Scope and handling of private data | [Security review](Docs/SECURITY_REVIEW_051.md), [privacy](PRIVACY.md) and [threat model](THREAT_MODEL.md) |
 | Verification and release status | [Tests](TESTING.md) and [changes](CHANGELOG.md) |
 | Research and design | [15 decisions](Docs/Research/README.md), [source-line matrix](Docs/Research/matrix.csv) and [prioritised backlog](Docs/Research/BACKLOG.md) |
 | Proposed support for additional clients | [Registry](REGISTRY.md), [early research](Docs/RESEARCH.md) and [phone and cloud proposal](Docs/PHONE_AND_CLOUD.md) |

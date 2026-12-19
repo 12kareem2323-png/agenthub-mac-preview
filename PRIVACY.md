@@ -1,6 +1,6 @@
 # AgentHub privacy
 
-## Preview 0.5
+## Preview 0.5.1
 
 The Mac stores shortcut names, destinations and saved account choices inside its sandbox. These lists include undo history. Removing a shortcut from the current list can leave it in history. Your drafts, example replies and local writing suggestions stay in the running app. Quitting clears them. Switching accounts keeps each draft with its original project and label.
 
@@ -8,9 +8,11 @@ The optional browser sign-in stores a separate registration and credentials per 
 
 You can run **Tidy spacing** without a model. When you confirm a download, AgentHub requests the selected model from the Ollama registry. The registry can direct that request to its fixed Cloudflare storage address. Both services can see the model request and network information such as your IP address. AgentHub forwards no account details, cookies or project text. A file you choose instead is read for a verified copy, with no persistent file bookmark. The model stays in the sandbox until you remove it. A local task uses only the text shown to you and a short instruction. No project folder, account credentials or conversation history is uploaded by the local engine.
 
+On iPhone and iPad, **Compose** keeps one temporary request for each label. The review shows the full text, including a standard instruction. Only the copy button uses the device clipboard. The app asks iOS to [keep this copy local](https://developer.apple.com/documentation/uikit/uipasteboard/optionskey/localonly) and [expire it after two minutes](https://developer.apple.com/documentation/uikit/uipasteboard/optionskey/expirationdate). Copying replaces the previous item. Other apps may receive the text. Expiry cannot remove a copy that another app has already saved. The keyboard and any dictation service follow the device settings. Never enter a password, login code, private key or wallet recovery phrase.
+
 The phone and tablet inbox, Mac team preview and website use examples. They do not exchange data with one another. The website has no analytics or background requests. A hosting service can log visits to the page. The browser example clears on reset or reload.
 
-[Read the security and storage review](Docs/SECURITY_REVIEW_05.md) or [check local model limits](Docs/LOCAL_AI.md).
+[Read the security and storage review](Docs/SECURITY_REVIEW_051.md) or [check local model limits](Docs/LOCAL_AI.md).
 
 ## Historical behaviour in preview 0.4
 
