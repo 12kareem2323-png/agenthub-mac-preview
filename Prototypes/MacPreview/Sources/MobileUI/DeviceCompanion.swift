@@ -18,8 +18,16 @@ public struct DeviceCompanion:View {
                     Image(systemName:"lock.fill").font(.largeTitle).foregroundStyle(.secondary)
                 }
             } else if gate.phase == .open, let inbox {
+                #if os(iOS)
+                CompanionView(model:inbox,copyRequest:{ text in
+                    guard gate.phase == .open, phase == .active, UIApplication.shared.applicationState == .active else { return false }
+                    return RequestClipboard.put(text,on:.general)
+                },onLock:secure)
+                    .privacySensitive()
+                #else
                 CompanionView(model:inbox,onLock:secure)
                     .privacySensitive()
+                #endif
             } else {
                 DeviceLockView(gate:gate)
             }

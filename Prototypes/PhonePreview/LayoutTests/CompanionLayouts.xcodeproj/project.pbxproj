@@ -16,6 +16,9 @@
 		B2985685E7292F2E653042FA /* CompanionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F9B02E8BDEA0A4969D1118 /* CompanionView.swift */; };
 		C1C61DD900F8141583EECD56 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A557C72D6D9BDDCD1DC65739 /* Foundation.framework */; };
 		D142D076B096A5271788726B /* CompanionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DB0A4F898B8DDDD294DB079 /* CompanionModel.swift */; };
+		AB9A7EAA1731CA015344BA00 /* RequestCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE00 /* RequestCore.swift */; };
+		AB9A7EAA1731CA015344BA01 /* RequestPad.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE01 /* RequestPad.swift */; };
+		AB9A7EAA1731CA015344BA02 /* RequestPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE02 /* RequestPadView.swift */; };
 		D6F6614CEEE44187C5A7777E /* PracticeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123A6290B6197753C1AB5408 /* PracticeApp.swift */; };
 		EB2246A088C3BA89913A6A80 /* QueuedDraftsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADDC3FB9A334D53C332A321A /* QueuedDraftsPanel.swift */; };
 		A5B9078D1C17E9B1D09312CA /* Ridge.png in Resources */ = {isa = PBXBuildFile; fileRef = F270BA0901D734A542299C09 /* Ridge.png */; };
@@ -38,6 +41,9 @@
 		1ED9353E55CA00B2792F663F /* SidebarActivityRowContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SidebarActivityRowContent.swift; sourceTree = "<group>"; };
 		3959B16D0876EDD15D607E9A /* CompanionSheets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompanionSheets.swift; sourceTree = "<group>"; };
 		4DB0A4F898B8DDDD294DB079 /* CompanionModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompanionModel.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE00 /* RequestCore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "../RequestCore/RequestCore.swift"; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE01 /* RequestPad.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RequestPad.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE02 /* RequestPadView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RequestPadView.swift; sourceTree = "<group>"; };
 		7EA84B21C9A072CEC563FE23 /* SidebarSearchField.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SidebarSearchField.swift; sourceTree = "<group>"; };
 		8892A655BE7DE289827906AA /* Palette.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		A557C72D6D9BDDCD1DC65739 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
@@ -91,6 +97,9 @@
 			isa = PBXGroup;
 			children = (
 				4DB0A4F898B8DDDD294DB079 /* CompanionModel.swift */,
+				AB9A7EAA1731CA015344FE00 /* RequestCore.swift */,
+				AB9A7EAA1731CA015344FE01 /* RequestPad.swift */,
+				AB9A7EAA1731CA015344FE02 /* RequestPadView.swift */,
 				3959B16D0876EDD15D607E9A /* CompanionSheets.swift */,
 				19F9B02E8BDEA0A4969D1118 /* CompanionView.swift */,
 				8892A655BE7DE289827906AA /* Palette.swift */,
@@ -220,6 +229,9 @@
 			files = (
 				D6F6614CEEE44187C5A7777E /* PracticeApp.swift in Sources */,
 				D142D076B096A5271788726B /* CompanionModel.swift in Sources */,
+				AB9A7EAA1731CA015344BA00 /* RequestCore.swift in Sources */,
+				AB9A7EAA1731CA015344BA01 /* RequestPad.swift in Sources */,
+				AB9A7EAA1731CA015344BA02 /* RequestPadView.swift in Sources */,
 				AE929995CB5CE9EBBF9168B3 /* CompanionSheets.swift in Sources */,
 				B2985685E7292F2E653042FA /* CompanionView.swift in Sources */,
 				25A9A14E121DC1A3FFD3BB0D /* Palette.swift in Sources */,
@@ -248,7 +260,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.5.1;
 				PRODUCT_BUNDLE_IDENTIFIER = local.agenthub.layout.LayoutChecks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -268,7 +280,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.5.1;
 				PRODUCT_BUNDLE_IDENTIFIER = local.agenthub.layout.LayoutChecks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -293,7 +305,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeRight UIInterfaceOrientationLandscapeLeft";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.5.1;
 				PRODUCT_BUNDLE_IDENTIFIER = local.agenthub.layout.PracticeInbox;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -433,7 +445,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeRight UIInterfaceOrientationLandscapeLeft";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.5.1;
 				PRODUCT_BUNDLE_IDENTIFIER = local.agenthub.layout.PracticeInbox;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

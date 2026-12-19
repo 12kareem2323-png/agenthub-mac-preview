@@ -17,28 +17,28 @@ struct QueuedStatusCapsule:View {
     }
 }
 struct QueuedDraftsPanel:View {
-    let drafts:[CompanionItem]
-    let onRestore:(String)->Void
-    let onRemove:(String)->Void
+    let model:CompanionModel
+    let onRemove:(DraftTicket)->Void
     var body: some View {
         VStack(alignment:.leading,spacing:10) {
-            ForEach(drafts) { draft in
+            ForEach(model.draftsHere) { draft in
+                let ticket = model.draftTicket(draft)
                 HStack(spacing:6) {
-                    Button { onRestore(draft.id) } label:{
+                    Button { model.resumeDraft(ticket) } label:{
                         VStack(alignment:.leading,spacing:6) {
-                            Label(draft.project,systemImage:draft.symbol)
+                            Label(draft.project + " · " + draft.agent,systemImage:draft.symbol)
                                 .foregroundStyle(Color.hubAccent).font(.subheadline.bold())
-                            Text(draft.title).font(.body.weight(.medium))
+                            Text(draft.title).font(.headline)
                                 .lineLimit(nil).fixedSize(horizontal:false,vertical:true)
-                            Label("Continue writing",systemImage:"pencil.line")
-                                .font(.footnote).foregroundStyle(Color.hubAccent)
+                            Label("Continue writing",systemImage:"arrow.forward.circle.fill")
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Color.hubAccent)
                         }.frame(maxWidth:.infinity,minHeight:48,alignment:.leading)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain).multilineTextAlignment(.leading)
                     .accessibilityLabel("Open draft for " + draft.project + ", " + draft.title)
                     .accessibilityIdentifier("draft.open." + draft.id)
-                    Button { onRemove(draft.id) } label:{
+                    Button { onRemove(ticket) } label:{
                         Image(systemName:"trash").font(.body)
                             .foregroundStyle(Color.hubSecondary)
                             .frame(width:44,height:44).contentShape(Rectangle())

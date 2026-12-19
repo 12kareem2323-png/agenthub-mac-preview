@@ -1,5 +1,8 @@
 import Foundation
 import Observation
+#if SWIFT_PACKAGE
+import RequestCore
+#endif
 
 /// Local companion state. Switching a label never transfers a draft. No
 /// device identifiers, credentials, commands or file contents enter this model.
@@ -43,8 +46,9 @@ struct ChoiceReview:Identifiable,Equatable,Sendable {
     let text:String
     let revision:UInt64
 }
-struct DiscardTicket:Identifiable,Sendable {
-    let id = UUID()
+/// A row in the draft tray is valid only for the account and editing session
+/// in which it was displayed. Both Resume and Discard use that same snapshot.
+struct DraftTicket:Sendable {
     let key:DraftKey
     let revision:UInt64
 }
@@ -68,7 +72,7 @@ struct MobileReply:Identifiable,Equatable,Sendable {
 
 @MainActor @Observable public final class CompanionModel {
     enum Folder:String,CaseIterable,Identifiable {
-        case pending = "Needs you", all = "All", done = "Replied"
+        case pending = "Open", all = "All", done = "Replied"
         var id:Self { self }
     }
     enum TeamFilter:String,CaseIterable,Identifiable {
@@ -102,17 +106,60 @@ struct MobileReply:Identifiable,Equatable,Sendable {
     var lastAction:String?
     var review:MobileReply?
     var privacy = false
+    private var requests = [UUID:RequestDraft]()
+    var requestPad:RequestPad? {
+        didSet {
+            if let oldValue, oldValue !== requestPad {
+                oldValue.close()
+                requests[oldValue.owner] = oldValue.draft
+            }
+        }
+    }
+    var hasRequest:Bool { !(requests[account]?.detail.isEmpty ?? true) }
+    var draftTotal:Int { unfinishedCount + (hasRequest ? 1 : 0) }
+    private var resumeOwner:UUID?
+
+    // Present the editor only after the draft tray has really closed. A lock or
+    // profile change during that transition cancels the request to reopen it.
+    func resumeRequest(owner:UUID) {
+        guard showsDrafts, owner == account, hasRequest, requestPad == nil else { return }
+        resumeOwner = owner
+        showsDrafts = false
+    }
+    func draftsDismissed() {
+        defer { resumeOwner = nil }
+        guard resumeOwner == account, !showsDrafts, !showsAccounts, !showSetup, hasRequest else { return }
+        startRequest()
+    }
+    func profiles(matching query:String) -> [MobileProfile] {
+        // Match visible labels only. Do not expose private names to search.
+        let terms = query.prefix(80).split(whereSeparator:\.isWhitespace)
+        return profiles.filter { profile in
+            let display = title(profile.id)
+            return terms.allSatisfy { display.localizedStandardContains(String($0)) }
+        }
+    }
+    func startRequest() {
+        guard requestPad == nil else { return }
+        searchActive = false
+        requestPad = RequestPad(owner:account,draft:requests[account] ?? RequestDraft())
+    }
     var showsAccounts = false
     var showsDrafts = false
     var showSetup = false
-    private var drafts = [DraftKey:String]()
+    private struct Draft {
+        let text:String
+        let edited:UInt64
+    }
+    private var drafts = [DraftKey:Draft]()
     private var answers = [DraftKey:String]()
     private var revision:UInt64 = 0
     var current:CompanionItem? { items.first { $0.id == selected } }
     public init() { account = profiles[0].id }
 
     var matches:[CompanionItem] {
-        items.filter {
+        let terms = filter.prefix(120).split(whereSeparator:\.isWhitespace)
+        return items.filter {
             let answered = answer($0) != nil
             switch folder {
             case .pending: if answered || $0.kind == .note { return false }
@@ -121,8 +168,9 @@ struct MobileReply:Identifiable,Equatable,Sendable {
             }
             if team == .mine && assignee($0) != .me { return false }
             if team == .urgent && !$0.urgent { return false }
+            if terms.isEmpty { return true }
             let context = [$0.title,$0.project,$0.agent,$0.kind.rawValue,$0.question,assignee($0).rawValue,$0.urgent ? "Urgent" : ""].joined(separator:" ")
-            return filter.prefix(120).split(whereSeparator:\.isWhitespace).allSatisfy { context.localizedStandardContains(String($0)) }
+            return terms.allSatisfy { context.localizedStandardContains(String($0)) }
         }
     }
     /// Reconcile only user edits to the filters. A reply or handoff may also
@@ -133,7 +181,26 @@ struct MobileReply:Identifiable,Equatable,Sendable {
         if let owner { team = owner }
         if let current, !matches.contains(current) { back() }
     }
-    public var pendingCount:Int { items.filter { $0.kind != .note && answer($0) == nil }.count }
+    private func isOpen(_ item:CompanionItem) -> Bool { item.kind != .note && answer(item) == nil }
+    public var pendingCount:Int { items.filter { isOpen($0) }.count }
+    var myQueueCount:Int { items.filter { isOpen($0) && assignee($0) == .me }.count }
+    var showingMyQueue:Bool { folder == .pending && team == .mine && filter.isEmpty }
+
+    /// This shortcut always opens the whole queue for this account, even
+    /// when a search, another owner, or the Replied folder is active.
+    func toggleMyQueue() {
+        searchActive = false
+        filterInbox(query:"",show:.pending,owner:showingMyQueue ? .everyone : .mine)
+    }
+
+    /// The iPad suggestion and the next button after a reply use the same
+    /// visible set. An urgent request for you comes first, then recent drafts.
+    var nextRequest:CompanionItem? {
+        let available = matches.filter { $0 != current && isOpen($0) }
+        return available.first { $0.urgent && assignee($0) == .me }
+            ?? draftsHere.first { available.contains($0) }
+            ?? available.first { assignee($0) == .me } ?? available.first
+    }
     func title(_ id:UUID) -> String {
         guard let i = profiles.firstIndex(where:{$0.id == id}) else { return "Choose account" }
         return privacy ? "Account \(i+1)" : profiles[i].name
@@ -141,10 +208,14 @@ struct MobileReply:Identifiable,Equatable,Sendable {
     var accountTitle:String { title(account) }
     public var activeLabel:String { accountTitle }
     private func key(_ item:CompanionItem) -> DraftKey { DraftKey(account:account,item:item.id) }
-    func draft(_ item:CompanionItem) -> String { drafts[key(item)] ?? "" }
+    func draft(_ item:CompanionItem) -> String { drafts[key(item)]?.text ?? "" }
     func answer(_ item:CompanionItem) -> String? { answers[key(item)] }
     public var unfinishedCount:Int { draftsHere.count }
-    var draftsHere:[CompanionItem] { items.filter { !draft($0).isEmpty } }
+    var draftsHere:[CompanionItem] {
+        items.filter { drafts[key($0)] != nil }.sorted {
+            (drafts[key($0)]?.edited ?? 0) > (drafts[key($1)]?.edited ?? 0)
+        }
+    }
     func assignee(_ item:CompanionItem) -> Teammate { owners[key(item)] ?? item.initialOwner }
     func canUndoAssignment(_ item:CompanionItem) -> Bool { previousOwners[key(item)] != nil }
     @discardableResult func proposeAssignment(_ item:CompanionItem,to person:Teammate) -> AssignmentReview? {
@@ -160,7 +231,7 @@ struct MobileReply:Identifiable,Equatable,Sendable {
         previousOwners[ticket.key] = ticket.from
         owners[ticket.key] = ticket.to
         invalidateDecision()
-        lastAction = "Assigned here to " + ticket.to.rawValue + ". Nobody was notified."
+        lastAction = "Owner changed in this preview. Nobody was notified."
         return true
     }
     func undoAssignment(_ item:CompanionItem) {
@@ -169,10 +240,25 @@ struct MobileReply:Identifiable,Equatable,Sendable {
         invalidateDecision()
         lastAction = "Previous owner restored."
     }
-    func discardTicket(_ item:CompanionItem) -> DiscardTicket { .init(key:key(item),revision:revision) }
-    @discardableResult func discardIfCurrent(_ ticket:DiscardTicket) -> Bool {
+    func draftTicket(_ item:CompanionItem) -> DraftTicket { .init(key:key(item),revision:revision) }
+    private func currentDraft(_ ticket:DraftTicket) -> CompanionItem? {
         guard ticket.key.account == account, ticket.revision == revision,
-              let item = draftsHere.first(where:{ $0.id == ticket.key.item }) else { return false }
+              drafts[ticket.key] != nil else { return nil }
+        return items.first { $0.id == ticket.key.item && isOpen($0) }
+    }
+    @discardableResult func resumeDraft(_ ticket:DraftTicket) -> Bool {
+        guard let item = currentDraft(ticket) else { return false }
+        // Keep a compatible search. Otherwise make the restored item visible
+        // next to the editor on iPad and on return to the inbox on iPhone.
+        let hidden = !matches.contains(item)
+        if hidden { filterInbox(query:"",show:.pending,owner:.everyone) }
+        select(item)
+        if hidden { lastAction = "Showing all open requests so you can see this draft." }
+        showsDrafts = false
+        return true
+    }
+    @discardableResult func discardIfCurrent(_ ticket:DraftTicket) -> Bool {
+        guard let item = currentDraft(ticket) else { return false }
         discard(item)
         return true
     }
@@ -200,23 +286,47 @@ struct MobileReply:Identifiable,Equatable,Sendable {
         guard !text.contains(where:\.isNewline) else { return false }
         return addLabels(text)
     }
-    @discardableResult func addLabels(_ text:String) -> Bool {
-        guard text.utf8.count <= 3300 else { return false }
-        let lines = text.split(whereSeparator:\.isNewline)
-        guard !lines.isEmpty, profiles.count + lines.count <= 32 else { return false }
-        var batch = [MobileProfile]()
+    enum LabelIssue:Error,Equatable {
+        case empty, length, limit(Int), privateText, invalid(Int), duplicate(Int)
+        var message:String {
+            switch self {
+            case .empty: "Add at least one label."
+            case .length: "Try a smaller list."
+            case .limit(let count): "Room for \(count) more. Add fewer labels."
+            case .privateText: "Leave out private information, passwords and recovery words."
+            case .invalid(let line): "Line \(line) needs a short nickname. Use up to 28 letters, numbers, spaces or hyphens."
+            case .duplicate(let line): "Line \(line) repeats a label. Try a different name."
+            }
+        }
+    }
+
+    func proposedLabels(_ text:String) throws(LabelIssue) -> [String] {
+        guard text.utf8.count <= 3300 else { throw .length }
+        let lines = text.split(omittingEmptySubsequences:false,whereSeparator:\.isNewline)
+        var batch = [String]()
         var seen = Set(profiles.map { $0.name.folding(options:[.caseInsensitive,.diacriticInsensitive],locale:nil) })
         let words = lines.flatMap { $0.split(whereSeparator:\.isWhitespace) }
-        if Self.couldBePhrase(words) { return false }
-        for raw in lines {
+        guard !Self.couldBePhrase(words) else { throw .privateText }
+        for (index,raw) in lines.enumerated() {
+            if raw.isEmpty { continue }
             let label = raw.precomposedStringWithCompatibilityMapping.split(separator:" ").joined(separator:" ")
             guard (1...28).contains(label.count), label.utf8.count <= 106,
                   label.unicodeScalars.allSatisfy({CharacterSet.alphanumerics.contains($0) || " -".unicodeScalars.contains($0)}),
-                  label.first?.isLetter == true || label.first?.isNumber == true,
-                  label.range(of:#"(?i)password|token|secret|^sk-|api[ -]?key|[a-z0-9-]{22,}"#,options:.regularExpression) == nil,
-                  seen.insert(label.folding(options:[.caseInsensitive,.diacriticInsensitive],locale:nil)).inserted else { return false }
-            batch.append(MobileProfile(label))
+                  label.first?.isLetter == true || label.first?.isNumber == true else { throw .invalid(index + 1) }
+            guard label.range(of:#"(?i)password|token|secret|^sk-|api[ -]?key|[a-z0-9-]{22,}"#,options:.regularExpression) == nil,
+                  (try? RequestSafety.check(label)) != nil else { throw .privateText }
+            guard seen.insert(label.folding(options:[.caseInsensitive,.diacriticInsensitive],locale:nil)).inserted else {
+                throw .duplicate(index + 1)
+            }
+            batch.append(label)
         }
+        guard !batch.isEmpty else { throw .empty }
+        guard profiles.count + batch.count <= 32 else { throw .limit(32 - profiles.count) }
+        return batch
+    }
+    @discardableResult func addLabels(_ text:String) -> Bool {
+        guard let names = try? proposedLabels(text) else { return false }
+        let batch = names.map(MobileProfile.init)
         guard let first = batch.first else { return false }
         profiles.append(contentsOf:batch)
         changeAccount(first.id)
@@ -263,6 +373,10 @@ struct MobileReply:Identifiable,Equatable,Sendable {
     }
     func update(_ text:String, for item:CompanionItem, owner:UUID) {
         guard owner == account, current == item, item.kind != .note, answer(item) == nil else { return }
+        // Dismissing a keyboard can commit the existing value again. An
+        // identical commit must not dismiss a review that was just presented.
+        if (choiceReview != nil || review != nil || assignment != nil), text.utf8.count <= 8192,
+           !rejectedPaste(item), draft(item).utf8.elementsEqual(text.utf8) { return }
         invalidateDecision()
         lastAction = nil
         if text.utf8.count > 8192 {
@@ -272,7 +386,7 @@ struct MobileReply:Identifiable,Equatable,Sendable {
             lastAction = pasteExplanation(item)
         } else {
             rejectedPastes.remove(key(item))
-            drafts[key(item)] = text.isEmpty ? nil : text
+            drafts[key(item)] = text.isEmpty ? nil : Draft(text:text,edited:revision)
         }
     }
     private func pasteExplanation(_ item:CompanionItem) -> String {
@@ -313,12 +427,13 @@ struct MobileReply:Identifiable,Equatable,Sendable {
     }
     func undo(_ item:CompanionItem) {
         guard current == item,let previous = answers.removeValue(forKey:key(item)) else { return }
-        drafts[key(item)] = previous
-        revision &+= 1
-        review = nil
+        invalidateDecision()
+        drafts[key(item)] = Draft(text:previous,edited:revision)
         lastAction = "Reply restored as a draft."
     }
     public func clearOverlays() {
+        resumeOwner = nil
+        requestPad = nil
         invalidateDecision()
         showsDrafts = false
         showsAccounts = false
@@ -326,7 +441,7 @@ struct MobileReply:Identifiable,Equatable,Sendable {
         searchActive = false
     }
     func next() {
-        guard let next = matches.first(where:{$0.kind != .note && answer($0) == nil && $0 != current}) else { back(); return }
+        guard let next = nextRequest else { back(); return }
         select(next)
     }
 }

@@ -17,7 +17,7 @@ struct SidebarSearchField: View {
                         .font(.body)
                         .foregroundStyle(Color.hubSecondary)
 
-                    TextField("Search the inbox", text: Binding(get:{ text },set:{ text = String($0.prefix(120)) }))
+                    TextField("Search requests",text:$text,prompt:Text("Search requests").foregroundStyle(Color.hubSecondary))
                         .font(.body)
                         #if os(iOS)
                         .textInputAutocapitalization(.never)
@@ -25,6 +25,7 @@ struct SidebarSearchField: View {
                         .textFieldStyle(.plain)
                         .autocorrectionDisabled()
                         .focused($isFocused)
+                        .accessibilityIdentifier("inbox.search")
                         .submitLabel(.search)
                         .onSubmit {
                             isFocused = false
@@ -34,7 +35,9 @@ struct SidebarSearchField: View {
                 .padding(.trailing, 16)
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(minHeight:44).background(.quaternary.opacity(0.5),in:Capsule())
+                .frame(minHeight:44).background(Color.hubCard,in:RoundedRectangle(cornerRadius:14))
+                .overlay(RoundedRectangle(cornerRadius:14).strokeBorder(
+                    isFocused ? Color.hubAccent : Color.hubRule,lineWidth:isFocused ? 2 : 1))
 
                 if shouldShowDismissButton {
                     dismissButton
@@ -69,6 +72,6 @@ struct SidebarSearchField: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Dismiss search")
+        .accessibilityLabel(text.isEmpty ? "Dismiss search" : "Clear search")
     }
 }

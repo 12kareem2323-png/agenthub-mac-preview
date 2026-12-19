@@ -7,7 +7,7 @@ sdk=()
 if path=$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null); then
     sdk=(-sdk "$path" -target arm64-apple-ios17.0)
 fi
-xcrun swiftc -frontend -parse ${sdk[@]+"${sdk[@]}"} AgentHubPhone/AgentHubPhone.swift ../MacPreview/Sources/MobileUI/*.swift
+xcrun swiftc -frontend -parse ${sdk[@]+"${sdk[@]}"} AgentHubPhone/AgentHubPhone.swift ../MacPreview/Sources/MobileUI/*.swift ../MacPreview/Sources/RequestCore/RequestCore.swift
 python3 - <<'PY'
 import json, plistlib, subprocess, struct
 from pathlib import Path
@@ -27,7 +27,7 @@ for cfg in o[t["buildConfigurationList"]]["buildConfigurations"]:
     settings = o[cfg]["buildSettings"]
     assert settings["IPHONEOS_DEPLOYMENT_TARGET"] == "17.0"
     assert settings["TARGETED_DEVICE_FAMILY"] == "1,2"
-    assert settings["MARKETING_VERSION"] == "0.5.0" and str(settings["CURRENT_PROJECT_VERSION"]) == "5"
+    assert settings["MARKETING_VERSION"] == "0.5.1" and str(settings["CURRENT_PROJECT_VERSION"]) == "6"
     assert settings["ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME"] == "AccentColor"
     assert "PREVIEW_QA" not in repr(settings)
     assert "CODE_SIGN_ENTITLEMENTS" not in settings
@@ -43,8 +43,8 @@ resolve(o[data["rootObject"]]["mainGroup"],Path("."))
 def sources(kind):
     phase, = [o[p] for p in t["buildPhases"] if o[p]["isa"] == kind]
     return {files[o[key]["fileRef"]] for key in phase["files"]}
-expected = {*Path("../MacPreview/Sources/MobileUI").glob("*.swift"), Path("AgentHubPhone/AgentHubPhone.swift")}
-assert sources("PBXSourcesBuildPhase") == expected
+expected = {*Path("../MacPreview/Sources/MobileUI").glob("*.swift"), Path("AgentHubPhone/AgentHubPhone.swift"), Path("../MacPreview/Sources/RequestCore/RequestCore.swift")}
+assert {p.resolve() for p in sources("PBXSourcesBuildPhase")} == {p.resolve() for p in expected}
 res = sources("PBXResourcesBuildPhase")
 assert res == {Path("AgentHubPhone/Assets.xcassets"), Path("../MacPreview/Support/Licenses"), Path("../MacPreview/Support/Ridge.png")}
 assert all(x.exists() for x in res | expected)

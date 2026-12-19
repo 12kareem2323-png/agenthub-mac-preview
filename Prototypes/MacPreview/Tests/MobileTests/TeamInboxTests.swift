@@ -72,15 +72,110 @@ struct TeamInboxTests {
         let m = CompanionModel(), row = m.items[0], a = m.account
         m.select(row)
         m.update("First",for:row,owner:a)
-        let stale = m.discardTicket(row)
+        let stale = m.draftTicket(row)
         m.changeAccount(m.profiles[1].id)
         m.select(row)
         m.update("Second",for:row,owner:m.account)
         #expect(!m.discardIfCurrent(stale) && m.draft(row) == "Second")
         m.changeAccount(a)
         #expect(!m.discardIfCurrent(stale) && m.draft(row) == "First")
-        let fresh = m.discardTicket(row)
+        let fresh = m.draftTicket(row)
         #expect(m.discardIfCurrent(fresh) && !m.discardIfCurrent(fresh))
+    }
+    @Test func queueShortcutClearsSearchAndCountsOnlyOpenWorkForThisAccount() throws {
+        let m = CompanionModel(), first = m.account, wallet = m.items[0], atlas = m.items[1]
+        #expect(m.pendingCount == 3 && m.myQueueCount == 1)
+        m.filterInbox(query:"Noor",show:.done,owner:.urgent)
+        m.searchActive = true
+        m.toggleMyQueue()
+        #expect(m.showingMyQueue && !m.searchActive && m.matches == [wallet])
+        m.select(wallet)
+        let ticket = try #require(m.proposeAssignment(wallet,to:.sam))
+        #expect(m.acceptAssignment(ticket))
+        #expect(m.myQueueCount == 0 && m.matches.isEmpty && m.nextRequest == nil)
+        #expect(m.current == wallet && m.canUndoAssignment(wallet))
+        m.changeAccount(m.profiles[1].id)
+        #expect(!m.showingMyQueue && m.myQueueCount == 1 && m.nextRequest == wallet)
+        m.changeAccount(first)
+        #expect(m.showingMyQueue && m.myQueueCount == 0)
+        m.undoAssignment(wallet)
+        m.toggleMyQueue()
+        #expect(m.team == .everyone && m.matches.count == 3)
+        m.select(atlas)
+        let mine = try #require(m.proposeAssignment(atlas,to:.me))
+        #expect(m.acceptAssignment(mine) && m.myQueueCount == 2)
+        m.update("I will review this",for:atlas,owner:first)
+        m.preview(atlas)
+        let reply = try #require(m.review)
+        #expect(m.confirm(reply) && m.myQueueCount == 1)
+        m.undo(atlas)
+        #expect(m.myQueueCount == 2)
+    }
+    @Test func nextRequestPrioritisesUrgencyAndRecentVisibleDrafts() throws {
+        let m = CompanionModel(), wallet = m.items[0], atlas = m.items[1], beacon = m.items[2]
+        for row in [atlas,beacon,atlas] {
+            m.select(row)
+            m.update("Draft for " + row.project,for:row,owner:m.account)
+        }
+        m.back()
+        #expect(m.draftsHere == [atlas,beacon] && m.nextRequest == wallet)
+        m.select(wallet)
+        m.update("Show both",for:wallet,owner:m.account)
+        m.preview(wallet)
+        let save = try #require(m.review)
+        #expect(m.confirm(save) && m.nextRequest == atlas)
+        m.filterInbox(query:"Codex")
+        #expect(m.nextRequest == beacon)
+        m.next()
+        #expect(m.current == beacon && m.nextRequest == nil)
+        m.filterInbox(query:"",show:.done)
+        #expect(m.nextRequest == nil)
+        m.filterInbox(query:"Daily Notes",show:.all)
+        #expect(m.matches.count == 1 && m.nextRequest == nil)
+    }
+    @Test func resumeDraftPreservesCompatibleFiltersAndRevealsHiddenDrafts() throws {
+        let m = CompanionModel(), first = m.account, atlas = m.items[1]
+        m.select(atlas)
+        m.update("Keep this reply",for:atlas,owner:first)
+        m.back()
+        m.filterInbox(query:"Sam",show:.all)
+        m.showsDrafts = true
+        let compatible = m.draftTicket(atlas)
+        #expect(m.resumeDraft(compatible))
+        #expect(m.filter == "Sam" && m.folder == .all && m.current == atlas && !m.showsDrafts)
+        #expect(!m.resumeDraft(compatible))
+        m.toggleMyQueue()
+        #expect(m.current == nil && !m.matches.contains(atlas))
+        m.showsDrafts = true
+        #expect(m.resumeDraft(m.draftTicket(atlas)))
+        #expect(m.matches.contains(atlas) && m.current == atlas && m.team == .everyone)
+        #expect(!m.showsDrafts && m.draft(atlas) == "Keep this reply")
+        m.filterInbox(query:"Wallet",show:.done,owner:.urgent)
+        #expect(m.resumeDraft(m.draftTicket(atlas)))
+        #expect(m.filter.isEmpty && m.folder == .pending && m.team == .everyone)
+    }
+    @Test func staleDraftRowsCannotReopenOrDiscardAnotherReply() {
+        let m = CompanionModel(), first = m.account, wallet = m.items[0]
+        #expect(!m.resumeDraft(m.draftTicket(wallet)))
+        m.select(wallet)
+        m.update("Original",for:wallet,owner:first)
+        let old = m.draftTicket(wallet)
+        m.update("Changed",for:wallet,owner:first)
+        #expect(!m.resumeDraft(old) && !m.discardIfCurrent(old))
+        let beforeLock = m.draftTicket(wallet)
+        m.clearOverlays()
+        #expect(!m.resumeDraft(beforeLock))
+        let beforeSwitch = m.draftTicket(wallet)
+        m.changeAccount(m.profiles[1].id)
+        m.select(wallet)
+        m.update("Second account",for:wallet,owner:m.account)
+        m.back()
+        #expect(!m.resumeDraft(beforeSwitch) && m.current == nil)
+        #expect(!m.discardIfCurrent(beforeSwitch) && m.draft(wallet) == "Second account")
+        m.changeAccount(first)
+        #expect(!m.resumeDraft(beforeSwitch) && m.draft(wallet) == "Changed")
+        let fresh = m.draftTicket(wallet)
+        #expect(m.discardIfCurrent(fresh) && !m.resumeDraft(fresh))
     }
     @Test func oversizedPastePreservesPreviousDraft() {
         let m = CompanionModel(), row = m.items[0]
@@ -114,6 +209,23 @@ struct TeamInboxTests {
         m.update("Changed",for:row,owner:first)
         #expect(!m.rejectedPaste(row) && m.problem(row) == nil)
     }
+    @Test func resigningKeyboardMayCommitTheSameTextTwice() throws {
+        let m = CompanionModel(), row = m.items[0], owner = m.account
+        m.select(row)
+        m.update("Keep my wording",for:row,owner:owner)
+        m.choose(row.choices[1],for:row,owner:owner)
+        let choice = try #require(m.choiceReview)
+        m.update("Keep my wording",for:row,owner:owner)
+        #expect(m.choiceReview == choice)
+        m.choiceReview = nil
+        m.preview(row)
+        let preview = try #require(m.review)
+        m.update("Keep my wording",for:row,owner:owner)
+        #expect(m.review == preview && m.draft(row) == "Keep my wording")
+        m.update("An actual change",for:row,owner:owner)
+        #expect(m.review == nil && !m.confirm(preview))
+    }
+
     @Test func typedReplyRequiresExplicitReplacement() throws {
         let m = CompanionModel(), row = m.items[0], first = m.account
         m.select(row)

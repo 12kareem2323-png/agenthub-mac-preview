@@ -3,6 +3,14 @@
 // Project and question status instead of remote worktree or checkout state.
 import SwiftUI
 
+struct UrgentBadge:View {
+    var body:some View {
+        Label("Urgent",systemImage:"flag.fill").font(.footnote.weight(.semibold))
+            .foregroundStyle(Color.hubAmber).padding(.horizontal,8).padding(.vertical,4)
+            .background(Color.hubAmber.opacity(0.09),in:Capsule())
+    }
+}
+
 struct SidebarActivityRowContent:View {
     let thread:CompanionItem
     let projectLabel:String?
@@ -33,39 +41,49 @@ struct SidebarActivityRowContent:View {
                         .accessibilityHidden(true)
                 }
                 VStack(alignment:.leading,spacing:compact ? 3 : 7) {
-                    HStack(spacing:6) {
-                        Text(projectLabel ?? "Chats").font(.subheadline.weight(.semibold)).foregroundStyle(accent)
-                        Spacer(minLength:0)
-                        Text(thread.agent).font(.caption).foregroundStyle(Color.hubSecondary)
+                    ViewThatFits(in:.horizontal) {
+                        HStack(spacing:6) {
+                            project.fixedSize()
+                            Spacer(minLength:0)
+                            agent.fixedSize()
+                        }
+                        VStack(alignment:.leading,spacing:3) { project; agent }
                     }
                     Text(thread.title).font(compact ? .subheadline.weight(.medium) : .body.weight(.semibold))
                         .fixedSize(horizontal:false,vertical:true)
                     ViewThatFits(in:.horizontal) {
                         HStack(spacing:7) { indicators }.fixedSize(horizontal:true,vertical:false)
                         VStack(alignment:.leading,spacing:5) { indicators }
-                    }.font(.caption.weight(.medium))
+                    }.font(.footnote.weight(.medium))
                 }.frame(maxWidth:.infinity,alignment:.leading)
             }
-            .padding(.horizontal,compact ? 11 : 14).padding(.vertical,compact ? 9 : 15)
+            .padding(.horizontal,compact ? 11 : 14).padding(.vertical,compact ? 9 : 13)
             .frame(maxWidth:.infinity,minHeight:48,alignment:.leading)
             .background(selected ? Color.hubAccent.opacity(0.10) : Color.hubCard,in:RoundedRectangle(cornerRadius:17))
-            .overlay(RoundedRectangle(cornerRadius:17).strokeBorder(selected ? Color.hubAccent.opacity(0.65) : Color.primary.opacity(0.07)))
+            .overlay(RoundedRectangle(cornerRadius:17).strokeBorder(selected ? Color.hubAccent : Color.hubRule,
+                                                                     lineWidth:selected ? 2 : 1))
             .multilineTextAlignment(.leading).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityElement(children:.combine)
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
+    private var project:some View {
+        Text(projectLabel ?? "Chats").font(.subheadline.weight(.semibold)).foregroundStyle(accent)
+    }
+    private var agent:some View {
+        Text(thread.agent).font(.footnote).foregroundStyle(Color.hubSecondary)
+    }
     @ViewBuilder private var indicators:some View {
-        if thread.urgent && !answered {
-            Label("Urgent",systemImage:"flag.fill").foregroundStyle(Color.hubAmber)
-        }
         if thread.kind != .note {
-            Label(owner,systemImage:"person").foregroundStyle(Color.hubSecondary)
+            let mine = owner == Teammate.me.rawValue
+            Label(owner,systemImage:mine ? "person.fill" : "person")
+                .foregroundStyle(mine ? Color.hubAccent : Color.hubSecondary)
+                .accessibilityLabel("Assigned to " + owner)
         }
+        if thread.urgent && !answered { UrgentBadge() }
         if answered || hasDraft {
             Label(status,systemImage:answered ? "checkmark.circle.fill" : "pencil.line").foregroundStyle(Color.hubAccent)
         } else if !thread.urgent {
-            Text(status).foregroundStyle(Color.hubSecondary).padding(.horizontal,6).padding(.vertical,2)
-                .background(Color.secondary.opacity(0.09),in:Capsule())
+            Text("· " + status).foregroundStyle(Color.hubSecondary)
         }
     }
 }
