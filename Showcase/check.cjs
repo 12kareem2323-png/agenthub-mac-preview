@@ -9,8 +9,9 @@ const localFile = pathToFileURL(resolve(html)).href;
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
 mkdirSync(out,{recursive:true});
 async function run(){
-    const browser= engine==='webkit' ? await webkit.launch({headless:true}) :
-        await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']});
+    let browser;
+    const launch = ()=>engine==='webkit' ? webkit.launch({headless:true}) :
+        chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']});
     const failures=[];
     // Browser processes can stall while a simulator is using most available memory.
     // Keep the failed viewport identifiable and leave no orphaned QA session.
@@ -20,20 +21,27 @@ async function run(){
         watchdog=setTimeout(()=>{
             console.error("Browser check timed out at "+label);
             process.exitCode=1;
-            void browser.close();
+            void browser?.close();
         },120000);
         watchdog.unref();
     };
     arm("startup");
     try {
-        const context = await browser.newContext({offline:true,reducedMotion:'reduce',locale:'en-GB',deviceScaleFactor:1});
-        const page=await context.newPage();
-        page.setDefaultTimeout(6500);
-        page.on('pageerror',e=>failures.push('JS '+e.message));
-        page.on('console',m=>{
-            if(m.type()==='error' && !m.text().includes('favicon')) failures.push('Console '+m.text().slice(0,165));
-        });
-        page.on('request',r=>{if(!/^(file:|data:|about:)/.test(r.url())) failures.push('Off-page request '+r.url().slice(0,120));});
+        let context, page;
+        // Keep a single page alive. Repeated large screenshots and axe checks
+        // must not retain old documents across viewport changes.
+        const openViewport = async viewport=>{
+            if (browser) await browser.close();
+            browser=await launch();
+            context = await browser.newContext({viewport,offline:true,reducedMotion:'reduce',locale:'en-GB',deviceScaleFactor:1});
+            page=await context.newPage();
+            page.setDefaultTimeout(15000);
+            page.on('pageerror',e=>failures.push('JS '+e.message));
+            page.on('console',m=>{
+                if(m.type()==='error' && !m.text().includes('favicon')) failures.push('Console '+m.text().slice(0,165));
+            });
+            page.on('request',r=>{if(!/^(file:|data:|about:)/.test(r.url())) failures.push('Off-page request '+r.url().slice(0,120));});
+        };
         const find=s=>page.locator(s);
         const act=key=>find('[data-act="'+key+'"]').click();
         const shot=async name=>page.screenshot({path:join(out,name+'.png'),caret:'initial',fullPage:false});
@@ -64,10 +72,11 @@ async function run(){
             });
             if(findings.length) failures.push(...findings.map(f=>label+' '+f));
         };
-        const sizes=quick ? [[1440,950],[390,844]]:[[1440,950],[1024,768],[820,1180],[768,1024],[700,880],[430,932],[390,844],[375,667],[320,568]];
+        const sizes=quick ? [[1440,950],[390,844]]:[[320,568],[390,844],[375,667],[430,932],[700,880],[768,1024],[820,1180],[1024,768],[1440,950]];
         for (const [width,height] of sizes){
             arm(engine+' '+width+' × '+height);
-            await page.setViewportSize({width,height});
+            console.log('Testing', engine, width, height);
+            await openViewport({width,height});
             await page.goto(localFile,{waitUntil:'load'});
             await page.evaluate(()=>window.scrollTo(0,0));
             if (!await find('#draftText').count()) throw Error('No draft field. '+failures.join(' ').slice(0,280));
@@ -78,6 +87,12 @@ async function run(){
             await geometry(width+' draft');
             assert.equal(await find('.hero-copy').evaluate(el=>getComputedStyle(el).animationName),'none');
             assert(await find('[data-project="0"] small').isVisible(),'Draft state is missing at '+width);
+            await find('.hero a[href="#demo"]').click();
+            await page.waitForFunction(()=>document.querySelector('#demo').getBoundingClientRect().top<24);
+            const first=await find('[data-act="preview"]').boundingBox();
+            assert(first.y>=0 && first.y+first.height<=height,'First action below the fold at '+width);
+            assert.equal(await find('#inboxSummary').textContent(),'3 open · 1 for you');
+            if(snap) await shot('Draft'+width);
             const keyboardCheck=width===320 || width===390;
             if(keyboardCheck){
                 await find('#draftText').fill('Long example for testing. '.repeat(40).slice(0,1000));
@@ -90,9 +105,45 @@ async function run(){
                 await find('#reset').click();
             }
             assert.match(await find('#total').innerText(),/220 projects/);
-            await focus('.tour-tabs[aria-label="Choose a demo"]');
-            if(snap) await shot('Draft'+width);
             if (!quick && [390,1440].includes(width)) await checks('draft'+width);
+            if(keyboardCheck || width===1440){
+                // Follow the optional path across all three examples. Reading a
+                // different project in the inbox must not displace the Mac draft.
+                const initial=await find('#draftText').inputValue();
+                await act('example');assert.notEqual(await find('#draftText').inputValue(),initial);
+                await act('example');assert.equal(await find('#draftText').inputValue(),initial);
+                await find('[data-project="1"]').click();
+                await find('[data-task="3"]').click();
+                await find('#draftText').fill('Keep this Atlas draft.');
+                await act('preview');await find('[data-act="to-team"]').press('Enter');
+                await focusVisible('[data-screen="team"]');
+                assert.match(await find('.project-head').textContent(),/Wallet/);
+                await find('[data-project="2"]').click();
+                await act('assign');await act('commit');
+                assert.equal(await find('#inboxSummary').textContent(),'3 open · 2 for you');
+                assert.equal(await find('.mine').count(),2);
+                await find('#account').selectOption('study');
+                assert.equal(await find('#inboxSummary').textContent(),'3 open · 1 for you');
+                await find('#account').selectOption('personal');
+                assert.equal(await find('#inboxSummary').textContent(),'3 open · 2 for you');
+                await find('[data-project="0"]').click();await find('[data-choice="0"]').click();
+                await act('reply');await act('commit');await act('advance');
+                assert.match(await find('.project-head').textContent(),/Beacon/,'Show your open requests first');
+                await find('[data-choice="1"]').click();await act('reply');await act('commit');
+                await find('[data-act="to-local"]').press('Enter');
+                await focusVisible('[data-screen="local"]');
+                await find('#consent').check();await act('simulate');
+                await find('[data-act="to-draft"]').press('Enter');
+                await focusVisible('[data-screen="draft"]');
+                assert.equal(await find('#draftText').inputValue(),'Keep this Atlas draft.');
+                assert.equal(await find('[data-task="3"]').getAttribute('aria-pressed'),'true');
+                await find('[data-screen="team"]').click();
+                assert.match(await find('.project-head').textContent(),/Beacon/);
+                assert.equal(await find('#inboxSummary').textContent(),'1 open · 0 for you');
+                await find('#reset').click();
+                assert.equal(await find('#draftText').inputValue(),initial);
+                assert.equal(await find('#inboxSummary').textContent(),'3 open · 1 for you');
+            }
             await find('[data-project="1"]').click();
             await find('#draftText').fill('<b>My test note</b>');
             await act('example');
@@ -145,6 +196,7 @@ async function run(){
                     if(i===1) await act('advance');
                 }
                 assert.match(await find('#saved').textContent(),/All example requests answered/);
+                assert.equal(await find('#inboxSummary').textContent(),'All answered');
                 assert.equal(await find('[data-act="advance"]').count(),0);
                 assert.equal(await find('.projects small').allTextContents().then(labels=>labels.filter(n=>n==='Replied').length),3);
                 await act('undo');
@@ -196,6 +248,10 @@ async function run(){
             assert.equal(await find('#consent').count(),0);
             await find('#pressure').uncheck();
             assert(await find('[data-act="simulate"]').isDisabled());
+            await find('#consent').check();await find('#account').selectOption('study');
+            assert(await find('[data-act="simulate"]').isDisabled(),'Consent stays with one task and account');
+            await find('#account').selectOption('personal');
+            assert(!await find('#consent').isChecked());
             await find('#consent').check();await act('simulate');
             assert.equal(await find('#result').count(),1);
             await focus('.workbench');
@@ -237,11 +293,37 @@ async function run(){
                 await focusVisible('#image-pane');
             }
             await page.keyboard.press('Escape');assert(!await find('dialog').isVisible());
+            for (const device of ['mac','phone','pad']) {
+                await find('[data-device="'+device+'"]').click();
+                await find('[data-shot="0"]').click();
+                await find('#screenshot').evaluate(img=>img.decode());
+                const first=await find('#screenshot').getAttribute('alt');
+                const second=find('[data-shot="1"]');
+                await second.focus();
+                await page.keyboard.press('Enter');
+                await find('#screenshot').evaluate(img=>img.decode());
+                assert.equal(await second.getAttribute('aria-pressed'),'true');
+                assert.equal(await find('[data-shot="0"]').getAttribute('aria-pressed'),'false');
+                assert.notEqual(first,await find('#screenshot').getAttribute('alt'));
+                assert.equal(await find('#captions li').count(),3);
+                assert((await second.boundingBox()).height >= 44);
+                await geometry(width+' '+device+' second screenshot');
+                if (snap) { await focus('#tour'); await shot('Gallery-'+device+'-'+width); }
+            }
+            await find('[data-device="phone"]').click();
+            assert.equal(await find('[data-shot="1"]').getAttribute('aria-pressed'),'true');
+            assert.match(await find('#screenshot').getAttribute('alt'),/request editor/);
+            await find('.zoom').click();
+            await find('#bigshot').evaluate(img=>img.decode());
+            assert.equal(await find('#bigshot').getAttribute('alt'),await find('#screenshot').getAttribute('alt'));
+            await page.keyboard.press('Escape');
             await find('[data-device="pad"]').click();
+            await find('#screenshot').evaluate(img=>img.decode());
             await geometry(width+' tablet');
             assert(await page.evaluate(()=>Array.from(document.querySelectorAll('img[src]')).every(n=>n.naturalWidth>0)));
             console.log('Checked',engine,width,height);
         }
+        arm(engine+' standard motion');
         await page.emulateMedia({reducedMotion:'no-preference'});
         await page.reload({waitUntil:'load'});
         const motion=await page.evaluate(async()=>{
@@ -257,6 +339,6 @@ async function run(){
         console.log('Checked',engine,'standard motion and keyboard navigation');
         assert(!failures.length,Array.from(new Set(failures)).join('\n').slice(0,2000));
         console.log('PASS. No remote requests, script errors, overflow or tested interaction failures.'+(quick?'':' Automated accessibility checks passed.'));
-    }finally{clearTimeout(watchdog);await browser.close();}
+    }finally{clearTimeout(watchdog);await browser?.close();}
 }
 run().catch(e=>{console.error(e.message.slice(0,2400));process.exitCode=1;});

@@ -1,24 +1,52 @@
 const gallery = {
-    mac:{name:'Mac',art:$('#screenshot').src,title:'Pick the project and the account.',alt:'Mac workspace with a project list, selected account and an unsent draft.',
-        steps:['Search local folders, linked chats or cloud shortcuts.','Switch account names without mixing the drafts for the same project.','Check the full request before copying or opening Codex.']},
-    phone:{name:'iPhone',art:PHONE_SHOT,title:'Answer with one hand.',alt:'iPhone practice screen showing the reply options and bottom review button.',
-        steps:['Read the question and check who owns it.','Pick a short reply or type your own. Review stays just above the keyboard.','Save a sample reply, undo it or move on to the next request.']},
-    pad:{name:'iPad',art:PAD_SHOT,title:'Keep the queue in view.',alt:'iPad simulator with the example project inbox and a recommended request beside it.',
-        steps:['Filter by owner, project, agent or urgency.','See a suggested next request based on the current filters.','Expand a conversation to focus, then bring the queue back.']}
+    mac:{name:'Mac',screens:[
+        {label:'Workspace',art:$('#screenshot').src,title:'Pick up where you left off.',alt:'Mac workspace with Wallet Studio, a selected account and an unsent draft.',
+        steps:['Find a project by its name, cloud provider or visible account label.','Switch between personal and study drafts for the same project.','Use Command–J to jump back to the project you were editing.'],
+        hint:'The Mac workspace is shown with example data. Your folders stay where they are.'},
+        {label:'Add folders',art:MORE_SHOTS.mac,title:'Set up several projects at once.',alt:'Review folders window with four selected shortcuts and two different Wallet projects.',
+        steps:['Select folders in Finder and press Option–Command–C to copy their paths.','In AgentHub press Shift–Command–N, paste the paths and review each name.','Check the shortcuts you want. Save them as a group or undo the whole change.'],
+        hint:'Only the shortcut list changes. AgentHub does not open, move or scan these folders.'}
+    ]},
+    phone:{name:'iPhone',screens:[
+        {label:'Team inbox',art:PHONE_SHOT,title:'Answer with one hand.',alt:'iPhone practice question with three quick replies and a review button under the editor.',
+        steps:['Open My queue to see the practice requests assigned to you.','Pick a quick reply or type your own. The review button stays above the keyboard.','Review a sample reply, undo it or move to the next question.'],
+        hint:'The team messages and assignments are practice data. Nothing goes to a teammate.'},
+        {label:'Compose',art:MORE_SHOTS.phone,title:'Write a request on your phone.',alt:'iPhone request editor with Change selected and a draft about the available balance.',
+        steps:['Choose Compose. Ask a question, request ideas, propose a change or ask for a review.','Read the complete message and choose Copy request. Only the displayed text is copied.','Check the account and project in ChatGPT, then paste on the same device within two minutes.'],
+        hint:'The iOS app can copy a real request. You choose when to send it. This website never accesses your clipboard.'}
+    ]},
+    pad:{name:'iPad',screens:[
+        {label:'Split view',art:PAD_SHOT,title:'Keep the queue in view.',alt:'iPad practice inbox beside the selected Wallet Studio question.',
+        steps:['Filter by owner, project, agent or urgency.','Read the selected question beside the list. Filters keep the two panes together.','Review a handoff. You can undo it without losing a typed reply.'],
+        hint:'This example runs on the iPad simulator. A practice handoff gives nobody access to your Mac.'},
+        {label:'Focus',art:MORE_SHOTS.pad,title:'Give one draft more room.',alt:'The same iPad conversation expanded into a single editing pane.',
+        steps:['Select a request and use the expand button.','Type, review and decide whether to save the answer.','Use the split view button to return to the same inbox and filters.'],
+        hint:'Both layouts use the same draft. Closing the app clears temporary work.'}
+    ]}
 };
+const position={mac:0,phone:0,pad:0};
 function chooseDevice(device) {
     const entry=gallery[device];
+    const shot=entry.screens[position[device]];
     mark('[data-device]','device',device);
+    mark('[data-shot]','shot',String(position[device]));
     $('#gallery').dataset.device=device;
-    $('#screenshot').src=entry.art;
-    $('#screenshot').alt=entry.alt;
-    $('#captions').innerHTML='<p class="eyebrow">'+entry.name+' · '+(device==='mac'?'Mac preview':'Simulator')+'</p><h3>'+entry.title+'</h3>'+
-        '<ol>'+entry.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
-        '<p class="hint">'+(device==='mac'?'Mac app with example project data.':'Shared SwiftUI screens in the practice test app. Team messages stay in the preview.')+'</p>';
+    for(const b of all('[data-shot]')) b.textContent=entry.screens[Number(b.dataset.shot)].label;
+    $('#screenshot').src=shot.art;
+    $('#screenshot').alt=shot.alt;
+    $('.zoom').setAttribute('aria-label','Enlarge '+entry.name+' '+shot.label+' screenshot');
+    $('#captions').innerHTML='<p class="eyebrow">'+entry.name+' · '+(device==='mac'?'Mac preview':'Simulator')+'</p><h3>'+shot.title+'</h3>'+
+        '<ol>'+shot.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><p class="hint">'+shot.hint+'</p>';
 }
 for (const btn of all('[data-device]')) btn.addEventListener('click',()=>chooseDevice(btn.dataset.device));
+for (const btn of all('[data-shot]')) btn.addEventListener('click',()=>{
+    const device=$('#gallery').dataset.device;
+    position[device]=Number(btn.dataset.shot);
+    chooseDevice(device);
+});
 $('.zoom').addEventListener('click',()=>{
-    const selected=gallery[$('#gallery').dataset.device];
+    const device=$('#gallery').dataset.device;
+    const selected=gallery[device].screens[position[device]];
     $('#bigshot').src=selected.art;
     $('#bigshot').alt=selected.alt;
     $('#enlarged').showModal();

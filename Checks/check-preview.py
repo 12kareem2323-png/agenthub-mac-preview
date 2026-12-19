@@ -1,5 +1,6 @@
 """Offline preflight for the AgentHub source and browser preview. Python 3.11+, Node 22+."""
 import argparse
+import base64
 from collections import Counter
 import csv
 import hashlib
@@ -138,7 +139,30 @@ def check_site():
         subprocess.run(["node", "Showcase/build.mjs", temp], cwd=ROOT, check=True, capture_output=True)
         require((ROOT / "index.html").read_bytes() == (Path(temp) / "index.html").read_bytes(),
                 "Stale site. Run node Showcase/build.mjs . and check the output.")
-    print("PASS reproducible single-file website")
+        package = Path(temp) / "AgentHub offline"
+        args = ["node", "Showcase/build.mjs", str(package), "--with-tour"]
+        subprocess.run(args, cwd=ROOT, check=True, capture_output=True)
+        page = (package / "index.html").read_text(encoding="utf-8")
+        for name in ("index.html", "GettingStarted.pdf"):
+            require(f'href="Showcase/tour/{name}"' in page, "Missing offline link to " + name)
+        files = {f"Showcase/tour/{filename}" for filename in (
+            "index.html", "Cover.jpg", "Walkthrough.mp4", "Walkthrough.vtt", "GettingStarted.pdf", "tour.js", "tour.css"
+        )} | {"Showcase/media/agenthub.svg"}
+        require({item.relative_to(package).as_posix() for item in package.rglob("*") if item.is_file()}
+                == files | {"index.html"}, "Unexpected file in the offline site")
+        for name in files - {"Showcase/tour/index.html"}:
+            require((ROOT / name).read_bytes() == (package / name).read_bytes(), "Mismatched copy of " + name)
+        player = (package / "Showcase/tour/index.html").read_text(encoding="utf-8")
+        track = re.search(r'src="data:text/vtt;charset=utf-8;base64,([^"]+)"', player)
+        require(track and base64.b64decode(track.group(1), validate=True)
+                == (ROOT / "Showcase/tour/Walkthrough.vtt").read_bytes(), "Offline video captions do not match")
+        unpacked = player.replace("media-src 'self' data:;", "media-src 'self';").replace(
+            track.group(0), 'src="Walkthrough.vtt"')
+        require(unpacked.strip() == (ROOT / "Showcase/tour/index.html").read_text(encoding="utf-8").strip(),
+                "Check the offline tour page against the published edition")
+        require(subprocess.run(args, cwd=ROOT, capture_output=True).returncode != 0,
+                "A new build must leave an existing offline folder alone")
+    print("PASS reproducible website, standalone gallery and complete offline tour")
 
 
 if __name__ == "__main__":

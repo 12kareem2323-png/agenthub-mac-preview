@@ -50,6 +50,9 @@ async function check() {
         assert(await video.evaluate(v=>v.paused && v.controls && v.playsInline));
         await video.evaluate(v=>{v.muted = true; v.querySelector('track').track.mode='showing';});
         await page.waitForFunction(()=>document.querySelector('track').track.cues?.length===13);
+        const follow=page.locator('#follow');
+        await follow.press('Enter');
+        await page.waitForFunction(()=>document.querySelector('#current-line').textContent.includes('AgentHub'));
         const buttons = page.locator('button[data-start]');
         assert.equal(await buttons.count(),6);
         for(const [width,height] of [[1440,950],[820,1180],[390,844],[320,568]]) {
@@ -75,7 +78,13 @@ async function check() {
                     document.querySelector('button[aria-current="time"]')?.dataset.start===String(s);
             },start);
             await video.evaluate(v=>v.pause());
+            await page.waitForFunction(s=>{
+                const cue=document.querySelector('track').track.cues?.[s/4];
+                return cue && document.querySelector('#current-line').textContent===cue.text.replaceAll('\n',' ');
+            },start);
         }
+        await follow.click();
+        assert(await page.locator('#current-line').isHidden());
         await page.locator('summary').click();
         assert(await page.locator('details p').first().isVisible());
         assert.equal((await page.locator('.guide').getAttribute('href')),'GettingStarted.pdf');
@@ -84,6 +93,7 @@ async function check() {
         await page.addInitScript(()=>{HTMLMediaElement.prototype.canPlayType=()=>'';});
         await page.reload({waitUntil:'domcontentloaded'});
         assert(await page.locator('#chapter-menu').isHidden());
+        assert(await follow.isHidden());
         assert(await page.locator('#notice').innerText().then(s=>s.includes('unavailable')));
         assert(await page.locator('summary').isVisible());
         console.log('PASS',engine,'unsupported video fallback');

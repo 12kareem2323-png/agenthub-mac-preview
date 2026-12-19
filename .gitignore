@@ -15,6 +15,7 @@ xcuserdata/
 
 # Generated checks and local developer builds
 Showcase/dist/
+Showcase/complete/
 Showcase/checks/
 /browser-checks/
 node_modules/

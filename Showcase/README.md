@@ -13,9 +13,33 @@ node Showcase/build.mjs
 open Showcase/dist/index.html
 ```
 
+To take the full walkthrough offline, build to a fresh folder. The two main tour links will open its local video player and PDF. Keep the **Showcase** folder beside **index.html**. The offline player embeds the English text so Finder launches do not depend on a browser loading a second local caption file. Choose **Follow text below** for a changing line of text beneath the film. External source and help links still require a connection.
+
+```bash
+node Showcase/build.mjs "$HOME/Downloads/AgentHub offline" --with-tour
+open "$HOME/Downloads/AgentHub offline/index.html"
+```
+
 For a local web server, run `python3 -m http.server 49302 --bind 127.0.0.1 --directory Showcase/dist` and visit [the local preview](http://127.0.0.1:49302/). Stop that server with Control–C.
 
 The build uses Node’s built-in tools to embed the local artwork, screenshots, catalogue and research data in a single file. It checks the catalogue, file size, internal links and source references. The content security policy allows only the specific bundled script and style hashes. Network requests from the page are blocked. GitHub and documentation links open only when you choose them.
+
+## Gallery and walkthrough
+
+Open **Screens & tour**, select Mac, iPhone or iPad and use the two views for that device. Select a screenshot to enlarge it, then press Escape or choose Close to return. The gallery remembers the last view for each device while the page is open.
+
+Use the synthetic examples from the test builds when refreshing the gallery. The source image names refer to the Mac UI check and Xcode attachment names in [the verification guide](../TESTING.md). Preserve each image’s aspect ratio.
+
+| Source capture | File under `Showcase/media` | Long edge in pixels |
+| --- | --- | --- |
+| Mac account tour · Workspace | mac.png | 1700 |
+| Mac folder batch · Choose | folders.png | 1000 |
+| iPhone · Conversation | phone.png | 1250 |
+| iPhone · ComposeReady | compose.png | 1250 |
+| iPad · Conversation | ipad.png | 1270 |
+| iPad · Focus | focus.png | 1270 |
+
+Keep the generated examples free of personal data. Check the visible text, system banners and project labels before replacing a capture. The gallery uses embedded files. The chapter player loads a separate MP4 and caption track only on its own page.
 
 ## Try the examples
 
@@ -37,6 +61,9 @@ node Showcase/check.cjs Showcase/dist/index.html webkit "$tools/webkit"
 node Showcase/check.cjs Showcase/dist/index.html chrome "$tools/chrome"
 node Showcase/check-tour.cjs webkit "$tools/webkit"
 node Showcase/check-tour.cjs chrome "$tools/chrome"
+node Showcase/build.mjs "$tools/offline" --with-tour
+node Showcase/check-offline.cjs "$tools/offline" chrome
+node Showcase/check-offline.cjs "$tools/offline" webkit
 ```
 
 The suite exercises nine browser sizes from 320 × 568 to 1440 × 950 with networking off and reduced motion enabled. It validates the workflow controls, project/account boundaries, simulated resource choices, research filters, gallery and keyboard dismissal. Automated accessibility scans complement visual inspection and real assistive-device testing.

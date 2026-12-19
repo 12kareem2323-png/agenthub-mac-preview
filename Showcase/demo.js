@@ -6,7 +6,7 @@ const stage = $('#stage');
 const displayName = () => $('#account').selectedOptions[0].text;
 const projects = [
   {name:'Wallet Studio',code:'wallet',topic:'Personal finance',agent:'Codex',
-   draft:'How can we show both balances clearly on a small screen?',
+   draft:'Could we still show both balances if someone increases the text size?',
    request:'Which balance goes first?',owner:'You',
    question:'There’s room for one large number. Should we lead with the available balance or the total?',
    choices:['Show available, then total below','Show the total first','Show both side by side']},
@@ -15,7 +15,7 @@ const projects = [
    request:'Review the new start screen',owner:'Sam',
    question:'The new layout puts recent projects above templates. Would you like to review a preview first?',
    choices:['Show me a preview first','Keep the current layout','Explain the change']},
-  {name:'Beacon API',code:'code',topic:'Offline messaging',agent:'Codex',
+  {name:'Beacon API',code:'code',topic:'Offline drafts',agent:'Codex',
    draft:'Where can the phone keep a draft if the connection drops?',
    request:'What should happen offline?',owner:'Noor',
    question:'If the connection drops, should the form save the unfinished message or ask before clearing it?',
@@ -23,27 +23,35 @@ const projects = [
 ];
 const verbs = ['Ask','Improve','Change','Review'];
 const modeIcons = ['bubble','light','edit','check'];
-const instructions = [
-    'Explain how this project works in plain English. Point me to the relevant files. Leave the files unchanged.',
-    'Suggest three useful improvements. Explain who each would help, what could go wrong and which files are involved. Leave the files unchanged.',
-    'Show me the files you plan to change and wait for my approval. After approval, preserve unrelated work, make the smallest useful edit, run relevant checks and show me the result.',
-    'Review the latest changes for bugs and privacy issues. Cite the affected files, rank findings by impact and tell me what still needs testing. Leave the files unchanged.'
+const tips = [
+    'Explain the project without editing files.',
+    'Ask for three improvements, who they help and what could go wrong.',
+    'Ask to see the files first. Changes need your approval.',
+    'Ask for a review of the changes, risks and tests still needed.'
 ];
-const newAccount = () => ({selected:0,jobs:projects.map(p=>({
+// Reading an inbox item must not change which draft you return to.
+const newAccount = () => ({draft:0,team:0,jobs:projects.map(p=>({
     draft:'',practice:false,example:p.draft,mode:0,choice:-1,custom:'',composing:false,
     owner:p.owner,answer:-1,prior:null
 }))});
 const createWork = () => {
     const state = {personal:newAccount(),study:newAccount()};
-    state.personal.jobs[0].draft = projects[0].draft;
+    state.personal.jobs[0].draft = 'Can both balances fit on a small screen?';
     return state;
 };
 let records = createWork();
 let screen = 'draft', reviewing = null, previewing = false;
 let local = localDefaults();
 const workspace = () => records[$('#account').value];
-const project = () => projects[workspace().selected];
-const job = () => workspace().jobs[workspace().selected];
+const selection = () => workspace()[screen];
+const project = () => projects[selection()];
+const job = () => workspace().jobs[selection()];
+const mine = item => item.answer<0 && item.owner==='You';
+function nextRequest() {
+    const jobs=workspace().jobs;
+    const own=jobs.findIndex(mine);
+    return own>=0 ? own : jobs.findIndex(item=>item.answer<0);
+}
 function localDefaults() { return {ram:16,intel:false,pressure:false,step:'ready',permission:false}; }
 function status(message) { $('#feedback').textContent = message; }
 function mark(buttons,key,value) {
@@ -61,24 +69,32 @@ function revealFocus(target) {
     }
 }
 function draw(focus,notify) {
+    const state=workspace();
+    const open=state.jobs.filter(item=>item.answer<0).length;
+    const assigned=state.jobs.filter(mine).length;
+    $('#inboxSummary').textContent=open ? open+' open · '+assigned+' for you' : 'All answered';
+    $('#draftSummary').textContent=screen==='draft' ? 'Preview a draft' : projects[state.draft].name;
     mark('[data-screen]','screen',screen);
+    const previous=stage.dataset.mode;
     stage.dataset.mode = screen;
     if (screen === 'local') drawLocal();
     else {
         const inbox = screen === 'team';
         stage.innerHTML = '<aside class="queue"><h3>'+(inbox?'Inbox':'Projects')+'</h3><div class="projects">'+
           projects.map((p,i)=>{
-              const item = workspace().jobs[i];
-              const note = inbox ? (item.answer>=0?'Replied':item.owner) :
-                item.draft ? 'Draft · '+verbs[item.mode] : p.topic;
-              return '<button type="button" data-project="'+i+'" aria-pressed="'+(workspace().selected===i)+'">'+
+              const item = state.jobs[i];
+              const note = inbox ? (item.answer>=0?'Replied':mine(item)?'For you':'With '+item.owner) :
+                item.practice ? 'Example · '+verbs[item.mode] : item.draft ? 'Draft · '+verbs[item.mode] : p.topic;
+              return '<button type="button" data-project="'+i+'" aria-pressed="'+(selection()===i)+'">'+
                 '<span class="app-icon '+p.code+'">'+icon(p.code)+'</span>'+
-                '<span>'+p.name+'<small>'+note+'</small></span></button>';
+                '<span>'+p.name+'<small'+(inbox && mine(item)?' class="mine"':'')+'>'+note+'</small></span></button>';
           }).join('')+'</div><p class="side-hint">'+icon(inbox?'inbox':'person')+
-          (inbox?'Hand over a sample or try a reply. Your draft stays private.':'Switch from Personal to Study above, then come back to see the same draft.')+'</p></aside>'+
+          (inbox?'Try a handoff or review a reply. Your Mac draft stays separate.':'Switch accounts above, then come back. Each account keeps its own draft for this project.')+'</p></aside>'+
           '<div class="editor" id="editor"></div>';
         inbox ? drawTeam() : drawDraft();
     }
+    // Keep the editor still when selecting a reply or changing a setting.
+    stage.classList.toggle('enter',previous!==screen);
     status(notify || '');
     if (focus) revealFocus(stage.querySelector(focus));
 }
@@ -90,20 +106,22 @@ function headerFor(name) {
 const draftText = item => item.practice ? item.example : item.draft;
 function fullRequest() {
     const item = job();
-    return [draftText(item).trim(),instructions[item.mode]+' Stay in this project. Keep credentials and private data out of the response.'].filter(Boolean).join('\n\n');
+    return [draftText(item).trim(),REQUEST_TEMPLATES[item.mode]].filter(Boolean).join('\n\n');
 }
 function drawDraft() {
     const item = job();
-    const nav = verbs.map((verb,i)=>'<button data-task="'+i+'" aria-pressed="'+(item.mode===i)+'">'+icon(modeIcons[i])+verb+'</button>').join('');
+    const nav = verbs.map((verb,i)=>'<button data-task="'+i+'" aria-pressed="'+(item.mode===i)+'"'+(item.mode===i?' aria-describedby="draftNote"':'')+'>'+icon(modeIcons[i])+verb+'</button>').join('');
     const body = previewing
-        ? '<div class="paper"><h4 tabindex="-1" id="full">Full request</h4><p id="preview"></p></div>'+
-          '<div class="action-line"><button class="solid" data-act="edit">'+icon('edit')+'Keep editing</button><span>Nothing was sent.</span></div>'
-        : '<h4>What do you want to do?</h4><div class="verbs" role="group" aria-label="Kind of request">'+nav+'</div>'+
+        ? '<div class="paper"><h4 tabindex="-1" id="full">Full request</h4><p id="preview"></p>'+
+          '<p class="hint">'+icon('lock')+' Nothing was sent. Your draft stays here.</p></div>'+
+          '<div class="action-line"><button class="solid" data-act="to-team">Try the inbox '+icon('forward')+'</button>'+
+          '<button class="plain" data-act="edit">'+icon('edit')+'Keep editing</button></div>'
+        : '<div class="verbs" role="group" aria-label="Kind of request">'+nav+'</div>'+
+        '<p class="hint" id="draftNote">'+tips[item.mode]+'</p>'+
         '<div class="draft"><div class="label"><label for="draftText">'+icon('edit')+(item.practice?'Example draft':'Your draft')+'</label><span id="counter"></span></div>'+
         '<textarea id="draftText" rows="3" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="Try a sample question…" aria-describedby="draftNote"></textarea>'+
         '<div class="action-line"><button class="solid" data-act="preview">Preview request '+icon('forward')+'</button>'+
-        '<button class="plain" data-act="example">'+icon(item.practice?'back':'light')+(item.practice?'My draft':'Use example')+'</button></div></div>'+
-        '<p class="hint" id="draftNote">Practice only. '+(item.mode===2?'This request asks for approval before editing.':'This request asks Codex to leave files unchanged.')+'</p>';
+        '<button class="plain" data-act="example">'+icon(item.practice?'back':'light')+(item.practice?'My draft':'Use example')+'</button></div></div>';
     $('#editor').innerHTML = headerFor('OpenAI Codex')+body;
     if (previewing) $('#preview').textContent = fullRequest();
     else {
@@ -114,7 +132,7 @@ function drawDraft() {
             else item.draft = field.value;
             $('#counter').textContent = field.value.length+' / 1,000';
             const note = $('.projects [aria-pressed="true"] small');
-            note.textContent = item.draft ? 'Draft · '+verbs[item.mode] : project().topic;
+            note.textContent = item.practice ? 'Example · '+verbs[item.mode] : item.draft ? 'Draft · '+verbs[item.mode] : project().topic;
         };
         update();
         field.addEventListener('input',update);
@@ -135,19 +153,20 @@ function drawTeam() {
           '<div class="action-line"><button class="solid" data-act="commit">'+icon('check')+(assigning?'Assign in demo':'Save sample reply')+'</button>'+
           '<button class="plain" data-act="back">Go back</button></div>';
     } else if (item.answer>=0) {
-        const pending = workspace().jobs.some(entry=>entry.answer<0);
+        const pending = nextRequest()>=0;
         const saved = pending ? 'Saved as an example.' : 'All example requests answered.';
         body = banner+'<p class="outgoing"></p><p class="hint" id="saved" tabindex="-1">'+saved+' Nothing was sent.</p>'+
-          '<div class="action-line">'+
+          '<div class="action-line saved-actions">'+
           (pending?'<button class="solid" data-act="advance">Next request '+icon('forward')+'</button>':'')+
-          '<button class="'+(pending?'plain':'solid')+'" data-act="undo">'+icon('undo')+'Undo reply</button></div>';
+          '<button class="'+(pending?'plain':'solid')+'" data-act="to-local">'+icon('cpu')+'Try Local AI</button>'+
+          '<button class="plain" data-act="undo">'+icon('undo')+'Undo reply</button></div>';
     } else {
         const options = p.choices.map((choice,i)=>'<button class="reply" aria-pressed="'+(item.choice===i)+'" data-choice="'+i+'"><span class="tick">'+(item.choice===i?icon('check'):'')+'</span>'+choice+'</button>').join('');
         const composer = '<div class="draft custom"><div class="label"><label for="customReply">'+icon('edit')+'Your reply</label><span id="limit"></span></div>'+
            '<textarea id="customReply" maxlength="500" autocomplete="off" spellcheck="false" rows="3" placeholder="Type a sample reply…" aria-describedby="replyHint"></textarea>'+
            '<p class="hint" id="replyHint">Examples only. Keep private details out.</p></div>';
-        body = '<div class="owner"><span>'+icon('person')+'With '+(item.owner==='You'?'you':item.owner)+'</span>'+
-           (workspace().selected===0?'<span class="priority">'+icon('flag')+'Urgent</span>':'')+
+        body = '<div class="owner"><span>'+icon('person')+(mine(item)?'Assigned to you':'With '+item.owner)+'</span>'+
+           (selection()===0?'<span class="priority">'+icon('flag')+'Urgent</span>':'')+
            '<button class="plain" data-act="assign">'+(item.prior?'Undo handoff':item.owner==='You'?'Hand to Sam':'Assign to me')+'</button></div>'+
            banner+(item.composing ? composer : '<div class="choices" role="group" aria-label="Choose a sample reply">'+options+'</div>')+
            '<div class="action-line team-actions"><button class="solid" data-act="reply" '+(!currentReply(item)?'disabled':'')+'>Review reply '+icon('forward')+'</button>'+
@@ -173,23 +192,23 @@ function drawTeam() {
 }
 function beginReview(kind) {
     const item = job();
-    reviewing = {kind,text:currentReply(item),composing:item.composing,account:$('#account').value,idx:workspace().selected,choice:item.choice,owner:item.owner,to:item.owner==='You'?'Sam':'You'};
+    reviewing = {kind,text:currentReply(item),composing:item.composing,account:$('#account').value,idx:selection(),choice:item.choice,owner:item.owner,to:item.owner==='You'?'Sam':'You'};
     draw('#review');
 }
 function commitReview() {
     const r = reviewing, item = job();
     reviewing = null;
-    if (!r || r.account!==$('#account').value || r.idx!==workspace().selected ||
+    if (!r || r.account!==$('#account').value || r.idx!==selection() ||
         r.composing!==item.composing || r.text!==currentReply(item) || r.choice!==item.choice || r.owner!==item.owner || item.answer>=0) {
         draw(null,'This example changed. Review it again.'); return;
     }
     if (r.kind==='assign') {
         item.prior=item.owner; item.owner=r.to;
-        draw('[data-act="assign"]','Example reassigned to '+item.owner+'. Your draft has stayed with you.');
+        draw('[data-act="assign"]','Example reassigned to '+(item.owner==='You'?'you':item.owner)+'. Your draft stays with you.');
     } else if (r.kind==='reply' && r.text) {
         item.answer=item.composing ? project().choices.length : r.choice;
         item.savedText=r.text;
-        draw('#saved','Reply saved in the demo.');
+        draw('#saved');
     }
 }
 function resetPending() {
@@ -203,6 +222,15 @@ function showScreen(value) {
     screen=value;
     draw();
 }
+function continueTo(value) {
+    if (value==='team') {
+        const next=nextRequest();
+        if (next>=0) workspace().team=next;
+    }
+    showScreen(value);
+    $('#demo').scrollIntoView({block:'start',behavior:'instant'});
+    revealFocus($('[data-screen="'+value+'"]'));
+}
 function resetDemo() {
     records = createWork();
     $('#account').value='personal';
@@ -210,7 +238,9 @@ function resetDemo() {
     showScreen('draft');
     status('Demo reset. The original examples are back.');
 }
-for (const button of all('[data-screen]')) button.addEventListener('click',()=>showScreen(button.dataset.screen));
+for (const button of all('[data-screen]')) button.addEventListener('click',()=>{
+    if (button.dataset.screen!==screen) showScreen(button.dataset.screen);
+});
 $('#account').addEventListener('change',()=>{
     resetPending();
     draw(null,displayName()+' example selected. Your other drafts stay separate.');
@@ -223,7 +253,8 @@ stage.addEventListener('click',event=>{
     const selected=workspace();
     const item=job();
     if (data.project!==undefined) {
-        selected.selected=Number(data.project);
+        if (selection()===Number(data.project)) return;
+        selected[screen]=Number(data.project);
         resetPending();
         draw('[data-project="'+data.project+'"]',project().name+' selected.');
     } else if(data.task!==undefined) {
@@ -234,6 +265,9 @@ stage.addEventListener('click',event=>{
         draw('[data-choice="'+item.choice+'"]');
     } else if(data.act) {
         switch(data.act) {
+          case 'to-team': continueTo('team');break;
+          case 'to-local': continueTo('local');break;
+          case 'to-draft': continueTo('draft');break;
           case 'preview': previewing=true;draw('#full');break;
           case 'edit': previewing=false;draw('#draftText');break;
           case 'example':
@@ -256,9 +290,9 @@ stage.addEventListener('click',event=>{
           case 'commit': commitReview();break;
           case 'undo': item.answer=-1;item.savedText='';draw('[data-act="reply"]','Example undone. Your reply is still here.');break;
           case 'advance': {
-            const pending = selected.jobs.findIndex(j=>j.answer<0);
+            const pending = nextRequest();
             if(pending<0){ draw('#saved');break; }
-            selected.selected=pending;
+            selected.team=pending;
             draw('[data-project="'+pending+'"]',project().name+' selected.');
             break;
           }
