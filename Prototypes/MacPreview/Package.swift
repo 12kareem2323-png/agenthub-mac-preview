@@ -23,15 +23,16 @@ let package = Package(
         .executable(name: "agenthub-preview", targets: ["PreviewCLI"])
     ],
     targets: [
-        .target(name: "DemoModel"),
+        .target(name: "RequestCore"),
+        .target(name: "DemoModel", dependencies: ["RequestCore"]),
         .target(name: "ChatLogin"),
-        .target(name: "MobileUI"),
+        .target(name: "MobileUI", dependencies: ["RequestCore"]),
         .target(name:"CInference",cxxSettings:includes,linkerSettings:libraries),
         .target(name:"LocalCompute",dependencies:["CInference","DemoModel"]),
         .executableTarget(name: "AgentHubPreview", dependencies: ["DemoModel", "ChatLogin", "MobileUI", "LocalCompute"]),
         .executableTarget(name: "PreviewCLI",dependencies: ["DemoModel"]),
         .testTarget(name:"LocalComputeTests",dependencies:["LocalCompute"]),
-        .testTarget(name: "MobileTests",dependencies:["MobileUI"]),
+        .testTarget(name: "MobileTests",dependencies:["MobileUI","RequestCore"]),
         .testTarget(name: "ChatLoginTests", dependencies: ["ChatLogin"]),
         .testTarget(name: "DemoModelTests", dependencies: ["DemoModel"])
     ],

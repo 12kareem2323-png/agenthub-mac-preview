@@ -1,4 +1,5 @@
 import Foundation
+import RequestCore
 
 package enum ShortcutProblem: LocalizedError, Equatable {
     case name, location, chat, missing, malformed, stale, saving, unavailable, limit
@@ -20,46 +21,30 @@ package enum ShortcutProblem: LocalizedError, Equatable {
 package enum ProjectSource: String, CaseIterable, Identifiable, Sendable {
     case all = "All", local = "Local", cloud = "Cloud", chat = "Chats"
     package var id: Self { self }
-    package func matches(_ item:ProjectLink, query:String) -> Bool {
+    package func matches(_ item:ProjectLink, query:String, account:@autoclosure ()->String = "") -> Bool {
         switch self {
         case .all: break
         case .local: guard item.folder != nil, item.provider == nil else { return false }
         case .cloud: guard item.provider != nil else { return false }
         case .chat: guard item.thread != nil else { return false }
         }
-        let terms = [item.label, item.provider ?? ""].joined(separator:" ")
-        return query.split(whereSeparator: \.isWhitespace).allSatisfy { terms.localizedStandardContains(String($0)) }
+        guard !query.isEmpty else { return true }
+        let terms = item.label + " " + (item.provider ?? "")
+        // Resolve the display label only for words not present in public row
+        // metadata. Never match paths, draft contents or a hidden address.
+        let missing = query.split(whereSeparator:\.isWhitespace).filter { !terms.localizedStandardContains(String($0)) }
+        if missing.isEmpty { return true }
+        let label = account()
+        return missing.allSatisfy { label.localizedStandardContains(String($0)) }
     }
 }
 
-package enum ProjectTask: String, CaseIterable, Identifiable, Sendable {
-    case ask = "Ask a question"
-    case suggest = "Suggest improvements"
-    case change = "Make a change"
-    case review = "Review changes"
-    package var id: Self { self }
-    package var symbol: String {
-        switch self {
-        case .ask: "bubble.left"
-        case .suggest: "lightbulb"
-        case .change: "square.and.pencil"
-        case .review: "checkmark.rectangle"
-        }
-    }
-    package var prompt: String { text + " Stay in this project. Keep credentials and private data out of the response." }
+package typealias ProjectTask = RequestIntent
+
+extension RequestIntent {
     package func composed(_ detail:String) throws -> String {
-        guard detail.count <= 1_000 else { throw PreviewIssue.large }
-        try Lab.guardExample(detail)
-        let trimmed = detail.trimmingCharacters(in:.whitespacesAndNewlines)
-        return trimmed.isEmpty ? prompt : trimmed + "\n\n" + prompt
-    }
-    package var text: String {
-        switch self {
-        case .ask: "Explain how this project works in plain English. Point me to the relevant files. Leave the files unchanged."
-        case .suggest: "Suggest three useful improvements. Explain who each would help, what could go wrong and which files are involved. Leave the files unchanged."
-        case .change: "Show me the files you plan to change and wait for my approval. After approval, preserve unrelated work, make the smallest useful edit, run relevant checks and show me the result."
-        case .review: "Review the latest changes for bugs and privacy issues. Cite the affected files, rank findings by impact and tell me what still needs testing. Leave the files unchanged."
-        }
+        do { return try format(detail) }
+        catch { throw error.issue }
     }
 }
 
