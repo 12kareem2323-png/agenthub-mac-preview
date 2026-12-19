@@ -8,14 +8,20 @@ import LocalCompute
         case local = "Local task", limit = "Codex limit"
         var id:Self { self }
     }
-    enum Prompt:Identifiable,Equatable {
+    enum Prompt:Equatable {
         case download(ModelProfile), file(ModelProfile,URL), remove(ModelProfile)
-        var id:String { model.id + (isRemoval ? "-remove" : isFile ? "-file" : "-download") }
         var model:ModelProfile {
             switch self { case .download(let p), .file(let p,_), .remove(let p): p }
         }
         var isRemoval:Bool { if case .remove = self { return true }; return false }
         var isFile:Bool { if case .file = self { return true }; return false }
+    }
+
+    /// A second request for the same file still needs a new decision.
+    struct Decision:Identifiable,Equatable {
+        let id = UUID()
+        let action:Prompt
+        let visit:UUID
     }
 
     private(set) var resources = MacResources.current()
@@ -28,14 +34,40 @@ import LocalCompute
     var permission = false { didSet { if !permission { cancel() }; clearResult() } }
     private(set) var showingExample = false
     private var otherNote:String?
-    var input = "" { didSet { if input != oldValue { clearResult() } } }
-    var prompt:Prompt?
+    private var text = ""
+    private(set) var rejectedNote = false
+    private(set) var editorRevision = 0
+    var input:String {
+        get { text }
+        set {
+            guard newValue.utf8.count <= 8192 else {
+                clearResult()
+                rejectedNote = true
+                editorRevision &+= 1
+                return
+            }
+            if rejectedNote || !text.utf8.elementsEqual(newValue.utf8) { clearResult() }
+            rejectedNote = false
+            text = newValue
+        }
+    }
+    func keepNote() {
+        guard !busy, prompt == nil, rejectedNote else { return }
+        rejectedNote = false
+        clearResult()
+    }
+    private(set) var prompt:Decision?
+    func review(_ action:Prompt) {
+        guard context != nil, prompt == nil, selected == action.model, !busy, preview == nil else { return }
+        prompt = Decision(action:action,visit:visit)
+    }
     var notice:String?
     var issue:String?
     var detailOpen = false
     private(set) var result:Suggestion?
     private(set) var tidy:String?
     private(set) var progress:LocalStage?
+    private(set) var stopping = false
     private(set) var visit = UUID()
     private(set) var context:LocalContext?
     private(set) var item:ProjectLink?
@@ -48,15 +80,26 @@ import LocalCompute
     @ObservationIgnored private weak var panel:NSOpenPanel?
 
     var busy:Bool { jobID != nil }
+    var checkingInventory:Bool { inventoryRequest != nil }
+    var canTidy:Bool {
+        context != nil && !busy && prompt == nil && !rejectedNote && !oversized &&
+        !input.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty
+    }
     var canRun:Bool {
-        NativeModel.available && permission && hasCopy && !busy && prompt == nil && !oversized &&
-        !input.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && resources.runBlock(selected) == nil
+        canTidy && !checkingInventory && NativeModel.available && permission && hasCopy &&
+        resources.runBlock(selected) == nil
     }
     var hasCopy:Bool { installed.contains(selected.id) }
     var hasFile:Bool { available.contains(selected.id) }
-    var oversized:Bool { input.count > 1200 || input.utf8.count > 3000 }
+    var oversized:Bool { input.utf8.count > 3000 || input.count > 1200 }
     var preview:String? { result?.text ?? tidy }
-    var source:String? { result?.label ?? (tidy == nil ? nil : "Whitespace tidy · Local rules · No AI") }
+    var source:String? { result?.label ?? (tidy == nil ? nil : "Spacing preview") }
+    var spacingChange:String? {
+        guard let tidy else { return nil }
+        guard input.allSatisfy({ !$0.isWhitespace || $0 == " " }) else { return "No AI" }
+        let removed = input.count - tidy.count
+        return removed == 1 ? "1 extra space removed" : "\(removed) extra spaces removed"
+    }
 
     func open(_ launch:Launchpad) {
         close()
@@ -81,8 +124,10 @@ import LocalCompute
         Task {
             let state = await LocalService.shared.inventory()
             guard id == inventoryRequest else { return }
+            inventoryRequest = nil
             installed = state.installed
             available = state.existing
+            if !hasCopy && permission { permission = false }
             if fresh {
                 let ready = ModelProfile.catalogue.filter { installed.contains($0.id) && resources.runBlock($0) == nil }
                 if let recommended = suggested, ready.contains(recommended) {
@@ -106,7 +151,7 @@ import LocalCompute
         return result?.canUse(in:context) ?? true
     }
     func choose(_ model:ModelProfile) {
-        guard !busy, prompt == nil else { return }
+        guard !busy, prompt == nil, model != selected else { return }
         fresh = false
         selected = model
         permission = false
@@ -114,7 +159,7 @@ import LocalCompute
         refresh()
     }
     func toggleExample() {
-        guard !busy, prompt == nil, context != nil else { return }
+        guard !busy, prompt == nil, context != nil, !rejectedNote else { return }
         let next = otherNote ?? "The wallet team moved the review to Friday at 10 am.  Sam will check the offline screen first."
         otherNote = input
         showingExample.toggle()
@@ -122,15 +167,23 @@ import LocalCompute
         input = next
     }
     func tidySpaces() {
-        guard !busy, !oversized else { return }
+        guard canTidy else { return }
         clearResult()
-        let clean = input.split(separator:"\n",omittingEmptySubsequences:false)
+        // Swift treats CRLF as one character. Preserve line breaks from pasted Windows notes.
+        let clean = input.split(omittingEmptySubsequences:false,whereSeparator:\.isNewline)
             .map { $0.split(whereSeparator:\.isWhitespace).joined(separator:" ") }
             .joined(separator:"\n").trimmingCharacters(in:.whitespacesAndNewlines)
         guard !clean.isEmpty, clean != input else { notice = "The spacing already looks tidy."; return }
         do { try Lab.guardExample(clean) } catch { issue = ComputeProblem.privateText.rawValue; return }
-        guard clean.count <= 1000 else { issue = "Shorten the note to fit the project draft."; return }
+        guard item == nil || showingExample || clean.count <= 1000 else {
+            issue = "Project drafts hold up to 1,000 characters. Shorten the note and try again."
+            return
+        }
         tidy = clean
+    }
+    func dismissReview() {
+        guard !busy, prompt == nil else { return }
+        clearResult()
     }
     func use(_ launch:Launchpad) -> Bool {
         guard !showingExample else { return false }
@@ -160,16 +213,24 @@ import LocalCompute
             guard let self, self.visit == id, self.selected == target else { return }
             self.panel = nil
             guard response == .OK, let url = chooser.url else { return }
-            self.prompt = .file(target,url)
+            self.review(.file(target,url))
         }
     }
 
-    func decline() {
+    func decline(_ decision:Decision) {
+        guard decision == prompt, decision.visit == visit else { return }
         prompt = nil
-        notice = "No change made. Your draft is still here."
+        notice = "Cancelled. Your note is unchanged."
     }
-    func confirm(_ action:Prompt) {
-        guard !busy, prompt == action, action.model == selected else { return }
+    func canConfirm(_ decision:Decision) -> Bool {
+        guard !busy, !checkingInventory, prompt == decision, context != nil,
+              decision.visit == visit, decision.action.model == selected, NativeModel.available else { return false }
+        if decision.action.isRemoval { return hasFile }
+        return !hasFile && resources.downloadBlock(selected) == nil
+    }
+    func confirm(_ decision:Decision) {
+        guard canConfirm(decision) else { return }
+        let action = decision.action
         prompt = nil
         clearResult()
         let id = UUID()
@@ -190,7 +251,7 @@ import LocalCompute
                 guard let self, self.jobID == id else { return }
                 self.finish(id)
                 self.permission = false
-                self.notice = action.isRemoval ? "Removed the app’s copy." : "Size and SHA-256 verified. Enable local processing to use it."
+                self.notice = action.isRemoval ? "Removed the app’s copy." : "Model verified. Allow local AI to run a task."
             } catch { self?.failed(error,id:id) }
         }
     }
@@ -219,9 +280,9 @@ import LocalCompute
     }
 
     func cancel() {
-        guard busy, let work else { return }
+        guard busy, !stopping, let work else { return }
+        stopping = true
         work.cancel()
-        notice = "Stopping local work…"
     }
 
     private func updateFor(_ id:UUID) -> LocalProgress {
@@ -251,6 +312,7 @@ import LocalCompute
         jobID = nil
         work = nil
         progress = nil
+        stopping = false
         notice = nil
         refresh()
     }
@@ -266,6 +328,7 @@ import LocalCompute
         panel?.cancel(nil)
         panel = nil
         progress = nil
+        stopping = false
         permission = false
         input = ""
         item = nil

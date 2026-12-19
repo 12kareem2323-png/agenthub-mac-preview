@@ -23,19 +23,35 @@ extension PreviewChecks {
         log("Runtime \(NativeModel.available), memory \(info.ram) GiB, estimated \(info.available/mebibyte) MiB available, pressure normal \(info.normalPressure), disk \(info.disk/gibibyte) GiB")
         require(info.ram > 0 && info.available > 0 && info.disk > 0,"Sandbox can read memory and disk estimates")
         require(!model.busy && !model.permission && model.preview == nil,"Local AI is off on first open")
+        require(model.canTidy && !model.canRun,"Spacing works independently of the model and consent")
         snap("Selector",sheet:true)
         model.mode = .limit
         model.generate()
         await settle(340)
         require(!model.busy && model.preview == nil && launch.details(for:wallet) == note,"A reported limit does not give consent")
         snap("Quota",sheet:true)
+        let beforeDownload = model.available
         let request = LocalWorkspace.Prompt.download(model.selected)
-        model.prompt = request
+        model.review(request)
+        guard let first = model.prompt else { require(false,"Show a model decision"); return }
+        model.tidySpaces()
+        model.toggleExample()
+        require(!model.canTidy && !model.canRun && !model.showingExample && model.preview == nil,
+                "Keep the note unchanged while a file decision is pending")
         await settle(340)
         snap("Consent",sheet:true)
-        model.decline()
+        model.decline(first)
+        model.review(request)
+        guard let reopened = model.prompt else { require(false,"Reopen a cancelled model choice"); return }
+        require(first != reopened && !model.canConfirm(first),
+                "A cancelled model decision cannot authorise another download of the same model")
+        model.decline(first)
+        require(model.prompt == reopened,"A delayed cancel cannot dismiss the new review")
+        model.decline(reopened)
         await settle(380)
-        require(model.prompt == nil && !model.busy && !model.hasFile,"Decline a download without creating a model")
+        require(model.prompt == nil && !model.busy && model.available == beforeDownload &&
+                model.input == note && model.canTidy,"Decline without changing the model inventory or the note")
+        checkLocalNotes(model)
         model.input = "My separate note, still in progress."
         model.toggleExample()
         require(model.showingExample && !model.input.isEmpty,"Show an example in a separate note")
@@ -44,6 +60,12 @@ extension PreviewChecks {
         snap("Practice",sheet:true)
         require(model.preview != nil && !model.use(launch) && launch.details(for:wallet) == note,
                 "An example cannot replace the project draft")
+        require(model.spacingChange == "1 extra space removed","Count the change in the built-in example")
+        model.dismissReview()
+        require(model.preview == nil && model.showingExample && model.canTidy,
+                "Keep editing an example without returning to the project")
+        model.input = "Changed   practice note."
+        model.tidySpaces()
         model.toggleExample()
         require(!model.showingExample && model.input == "My separate note, still in progress." && model.preview == nil,
                 "Switch back from an example without losing an unsaved note")
@@ -51,6 +73,7 @@ extension PreviewChecks {
         model.tidySpaces()
         await settle(500)
         require(model.result == nil && model.tidy != nil && note == launch.details(for:wallet),"Separate rules from AI and the original draft")
+        require(model.spacingChange == "3 extra spaces removed","Count repeated spaces in the original note")
         snap("Manual",sheet:true)
         require(model.use(launch) && launch.canUndoSuggestion(wallet),"Apply after explicit review")
         require(!model.use(launch),"A stale review cannot be used a second time")
@@ -93,6 +116,15 @@ extension PreviewChecks {
         require(!model.matches(launch),"Reject pending suggestion after a rejected paste")
         launch.updateDetails(note,for:wallet)
         model.close()
+        let scratch = Launchpad()
+        model.open(scratch)
+        model.input = String(repeating:"a",count:1001) + "  "
+        model.tidySpaces()
+        require(model.item == nil && model.tidy?.count == 1001 && !model.use(scratch),
+                "Scratchpad previews do not require or replace a project draft")
+        model.close()
+        require(!model.canTidy && !model.canRun && !model.stopping && !model.checkingInventory,
+                "Closing revokes note actions and ignores pending inventory checks")
         let atlas = launch.entries[1]
         launch.selection = atlas.id
         launch.updateDetails("Draft two",for:atlas)
@@ -119,13 +151,53 @@ extension PreviewChecks {
         studio.present(.localAI)
         await settle(540)
         model.toggleExample()
-        model.prompt = .download(model.selected)
+        model.review(.download(model.selected))
+        let pending = model.prompt
         model.permission = true
         model.tidySpaces()
         studio.closeForLock()
         await settle(510)
         require(!model.showingExample && model.input.isEmpty && model.result == nil && !model.permission && model.prompt == nil,"Lock clears work and revokes pending consent")
+        require(pending != nil && pending.map { !model.canConfirm($0) } == true,
+                "A decision from before locking is no longer usable")
         require(launch.details(for:wallet) == note,"Lock keeps the original draft")
+    }
+
+    private func checkLocalNotes(_ model:LocalWorkspace) {
+        for invalid in ["", " \t\n ", String(repeating:"x",count:1201), String(repeating:"💡",count:751)] {
+            model.input = invalid
+            model.tidySpaces()
+            require(!model.canTidy && !model.canRun && model.preview == nil,
+                    "Reject empty notes and notes beyond the character or UTF-8 limit")
+        }
+        model.input = "A   note"
+        model.tidySpaces()
+        let previous = model.input
+        model.input = String(repeating:"a",count:8193)
+        model.toggleExample()
+        model.tidySpaces()
+        require(model.input == previous && model.rejectedNote && !model.canTidy && !model.canRun &&
+                !model.showingExample && model.preview == nil,
+                "A rejected paste cannot run the old note, toggle examples or keep a stale review")
+        model.keepNote()
+        require(model.input == previous && !model.rejectedNote && model.canTidy,"Re-enable the old note explicitly")
+        model.input = String(repeating:"💡",count:750)
+        require(model.canTidy && !model.oversized,"Accept the 3,000-byte boundary")
+        model.input = String(repeating:"a",count:1001) + "  "
+        model.tidySpaces()
+        require(model.issue != nil && model.preview == nil,"Explain the project draft’s 1,000-character limit")
+        model.input = "First   line\r\n\r\nSecond\tline."
+        model.tidySpaces()
+        require(model.tidy == "First line\n\nSecond line." && model.issue == nil && model.spacingChange == "No AI",
+                "Preserve blank lines and Windows line breaks during tidy")
+        let original = model.input
+        model.dismissReview()
+        require(model.preview == nil && model.input == original,"Keep the original note when leaving review")
+        model.tidySpaces()
+        model.input = "New note."
+        require(model.preview == nil,"Editing the note invalidates a previous review")
+        model.tidySpaces()
+        require(model.notice != nil && model.preview == nil,"Explain an already tidy note without offering an empty edit")
     }
 }
 #endif
