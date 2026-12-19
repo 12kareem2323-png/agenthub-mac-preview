@@ -1,0 +1,15 @@
+AgentHub
+Copyright 2026 Karim Eldamaty
+
+Karim Eldamaty licenses his original AgentHub code under the Apache License,
+Version 2.0. The full licence is in LICENSE. Built with Codex.
+
+This independent project includes modifications of work from CodMate,
+CodexBar, Codex Turnrail, James Rochabrun's AgentHub and Remodex. Local
+inference builds include the llama.cpp runtime. Third-party code retains
+its own notices and licence terms. The original credits, revisions and
+descriptions of changes are in Prototypes/MacPreview/Support/Licenses.
+The models are separate downloads. No model weights are distributed here.
+
+All names and marks belong to their respective owners. No affiliation
+or endorsement by a model provider, Apple or an upstream author is implied.

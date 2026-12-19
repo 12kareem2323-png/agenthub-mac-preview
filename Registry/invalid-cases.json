@@ -1,0 +1,282 @@
+[
+  {
+    "id": "unsupported-version",
+    "location": [
+      "schemaVersion"
+    ],
+    "value": 2,
+    "layer": "schema"
+  },
+  {
+    "id": "implicit-activation",
+    "location": [
+      "mode"
+    ],
+    "value": "active",
+    "layer": "schema"
+  },
+  {
+    "id": "arbitrary-command",
+    "location": [
+      "tools",
+      0,
+      "command"
+    ],
+    "value": "ignored",
+    "layer": "schema"
+  },
+  {
+    "id": "local-doc",
+    "location": [
+      "tools",
+      0,
+      "sources",
+      "rules"
+    ],
+    "value": "file:///example",
+    "layer": "schema"
+  },
+  {
+    "id": "unencrypted-url",
+    "location": [
+      "tools",
+      0,
+      "sources",
+      "rules"
+    ],
+    "value": "http://example.org/spec",
+    "layer": "schema"
+  },
+  {
+    "id": "url-userinfo",
+    "location": [
+      "tools",
+      0,
+      "sources",
+      "rules"
+    ],
+    "value": "https://person@example.org/spec",
+    "layer": "schema"
+  },
+  {
+    "id": "bad-date",
+    "location": [
+      "tools",
+      0,
+      "lastVerified"
+    ],
+    "value": "2026-02-30",
+    "layer": "schema"
+  },
+  {
+    "id": "absolute-path",
+    "location": [
+      "tools",
+      0,
+      "servers",
+      0,
+      "path"
+    ],
+    "value": "/etc/hosts",
+    "layer": "schema"
+  },
+  {
+    "id": "parent",
+    "location": [
+      "tools",
+      0,
+      "servers",
+      0,
+      "path"
+    ],
+    "value": "../config.toml",
+    "layer": "schema"
+  },
+  {
+    "id": "interior-parent",
+    "location": [
+      "tools",
+      2,
+      "servers",
+      0,
+      "path"
+    ],
+    "value": "Library/../Elsewhere/config.json",
+    "layer": "schema"
+  },
+  {
+    "id": "backslash",
+    "location": [
+      "tools",
+      0,
+      "servers",
+      0,
+      "path"
+    ],
+    "value": "rules\\elsewhere",
+    "layer": "schema"
+  },
+  {
+    "id": "interpolated-path",
+    "location": [
+      "tools",
+      0,
+      "servers",
+      0,
+      "path"
+    ],
+    "value": "$HOME/.codex/config.toml",
+    "layer": "schema"
+  },
+  {
+    "id": "recursive-home",
+    "location": [
+      "tools",
+      0,
+      "instructions",
+      0,
+      "patterns",
+      0
+    ],
+    "value": "**/*",
+    "layer": "schema"
+  },
+  {
+    "id": "hidden-direction",
+    "location": [
+      "tools",
+      0,
+      "displayName"
+    ],
+    "value": "Co\u202edex",
+    "layer": "schema"
+  },
+  {
+    "id": "unknown-dialect",
+    "location": [
+      "tools",
+      0,
+      "servers",
+      0,
+      "format"
+    ],
+    "value": "shell",
+    "layer": "schema"
+  },
+  {
+    "id": "wrong-boolean-type",
+    "location": [
+      "tools",
+      0,
+      "switching",
+      "off"
+    ],
+    "value": "false",
+    "layer": "schema"
+  },
+  {
+    "id": "mixed-toggle",
+    "location": [
+      "tools",
+      0,
+      "switching",
+      "method"
+    ],
+    "value": "vendor-ui",
+    "layer": "schema"
+  },
+  {
+    "id": "opaque-file-decoding",
+    "location": [
+      "tools",
+      1,
+      "servers",
+      1,
+      "serverPath"
+    ],
+    "value": [
+      "mcpServers"
+    ],
+    "layer": "schema"
+  },
+  {
+    "id": "empty-proof",
+    "location": [
+      "tools",
+      3,
+      "servers",
+      0,
+      "evidence"
+    ],
+    "value": [],
+    "layer": "schema"
+  },
+  {
+    "id": "duplicate-id",
+    "location": [
+      "tools",
+      1,
+      "id"
+    ],
+    "value": "codex",
+    "layer": "semantic"
+  },
+  {
+    "id": "missing-local-source",
+    "location": [
+      "tools",
+      1,
+      "instructions",
+      0,
+      "evidence"
+    ],
+    "value": [
+      "not-in-sources"
+    ],
+    "layer": "semantic"
+  },
+  {
+    "id": "future-date",
+    "location": [
+      "tools",
+      0,
+      "lastVerified"
+    ],
+    "value": "2126-12-18",
+    "layer": "semantic"
+  },
+  {
+    "id": "collision-with-mixed-state",
+    "location": [
+      "tools",
+      0,
+      "servers",
+      0,
+      "path"
+    ],
+    "value": ".claude.json",
+    "layer": "semantic"
+  },
+  {
+    "id": "changed-disable-polarity",
+    "location": [
+      "tools",
+      0,
+      "switching",
+      "off"
+    ],
+    "value": true,
+    "layer": "semantic"
+  },
+  {
+    "id": "unknown-catalog-root",
+    "location": [
+      "tools",
+      0,
+      "configLocation",
+      "name"
+    ],
+    "value": "ANOTHER_ROOT",
+    "layer": "semantic"
+  }
+]

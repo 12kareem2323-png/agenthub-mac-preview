@@ -1,0 +1,25 @@
+# Local builds and IDE state
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+LocalBuild/
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad
+*.mobileprovision
+*.p12
+*.p8
+.env
+.env.local
+
+# Generated checks and local developer builds
+Showcase/dist/
+Showcase/checks/
+/browser-checks/
+node_modules/
+__pycache__/
+*.xcresult/
+*.gguf
+*.app/
+*.key

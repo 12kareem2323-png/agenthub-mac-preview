@@ -1,0 +1,265 @@
+{
+  "projects": [
+    {
+      "id": "atlas",
+      "name": "Atlas Studio",
+      "profile": "work",
+      "summary": "A design system for a desktop app."
+    },
+    {
+      "id": "beacon",
+      "name": "Beacon API",
+      "profile": "work",
+      "summary": "A small local API for the dashboard."
+    },
+    {
+      "id": "orbit",
+      "name": "Orbit Notes",
+      "profile": "personal",
+      "summary": "A personal collection of reading notes."
+    },
+    {
+      "id": "paper",
+      "name": "Paper Plane",
+      "profile": "personal",
+      "summary": "A weekend prototype for sharing sketches."
+    }
+  ],
+  "servers": [
+    {
+      "key": "files",
+      "name": "Project files",
+      "symbol": "folder.fill",
+      "tone": "ocean",
+      "summary": "Read the selected project folder and work with its files.",
+      "endpoint": "node",
+      "args": [
+        "./tools/files.mjs",
+        "--root",
+        "./workspace"
+      ],
+      "keys": [
+        "WORKSPACE_ROOT"
+      ],
+      "agents": [
+        "codex",
+        "antigravity",
+        "claude-code"
+      ],
+      "enabled": true
+    },
+    {
+      "key": "docs",
+      "name": "Documentation",
+      "symbol": "book.closed.fill",
+      "tone": "amber",
+      "summary": "Look up reference material in a sample documentation index.",
+      "endpoint": "https://docs.example.com/mcp",
+      "args": [],
+      "keys": [
+        "DOCS_TOKEN"
+      ],
+      "agents": [
+        "gemini-cli",
+        "codex"
+      ],
+      "enabled": true
+    },
+    {
+      "key": "git",
+      "name": "Source control",
+      "symbol": "point.3.connected.trianglepath.dotted",
+      "tone": "violet",
+      "summary": "Read commit history and compare branches in this project.",
+      "endpoint": "node",
+      "args": [
+        "./tools/review.mjs",
+        "--read-only"
+      ],
+      "keys": [
+        "GIT_TOKEN"
+      ],
+      "agents": [
+        "codex",
+        "claude-code"
+      ],
+      "enabled": true
+    },
+    {
+      "key": "design",
+      "name": "Design library",
+      "symbol": "square.stack.3d.up.fill",
+      "tone": "rose",
+      "summary": "Browse sample components from a shared design library.",
+      "endpoint": "design-bridge",
+      "args": [
+        "--library",
+        "studio"
+      ],
+      "keys": [
+        "DESIGN_KEY"
+      ],
+      "agents": [
+        "claude-desktop"
+      ],
+      "enabled": true
+    },
+    {
+      "key": "db",
+      "name": "Local database",
+      "symbol": "cylinder.split.1x2.fill",
+      "tone": "jade",
+      "summary": "Inspect a sample database used during development.",
+      "endpoint": "npx",
+      "args": [
+        "-y",
+        "demo-database",
+        "--read-only"
+      ],
+      "keys": [
+        "DATABASE_URL"
+      ],
+      "agents": [
+        "codex",
+        "antigravity"
+      ],
+      "enabled": false
+    },
+    {
+      "key": "notes",
+      "name": "Notebook",
+      "symbol": "note.text",
+      "tone": "indigo",
+      "summary": "Read a team notebook through an example remote endpoint.",
+      "endpoint": "https://notes.example.com/mcp",
+      "args": [],
+      "keys": [
+        "NOTES_TOKEN"
+      ],
+      "agents": [
+        "antigravity"
+      ],
+      "enabled": false
+    }
+  ],
+  "documents": [
+    {
+      "id": "codex",
+      "path": "AGENTS.md",
+      "label": "Shared project instructions",
+      "agents": [
+        "codex",
+        "antigravity",
+        "claude-code"
+      ],
+      "body": "# Project guide\n\nKeep changes focused and easy to review.\n\n## Working with files\n\n- Keep the original source intact.\n- Ask before replacing an existing file.\n- Save generated files in the output folder.\n\n## Before sharing\n\nRun the relevant tests and explain any remaining limitations.\n"
+    },
+    {
+      "id": "claude-code",
+      "path": "CLAUDE.md",
+      "label": "Claude Code instructions",
+      "agents": [
+        "claude-code"
+      ],
+      "body": "# Claude Code\n\nUse the project guide as the starting point.\n\n## Before sharing\n\nSummarise the implementation and include a short test report.\n"
+    },
+    {
+      "id": "gemini-cli",
+      "path": "GEMINI.md",
+      "label": "Gemini project context",
+      "agents": [
+        "gemini-cli",
+        "antigravity"
+      ],
+      "body": "# Gemini context\n\nCheck the README and keep example data separate from real files.\n\n## References\n\nLink the source for any technical claim.\n"
+    },
+    {
+      "id": "cursor",
+      "path": ".cursor/rules/project.mdc",
+      "label": "Cursor project rule",
+      "agents": [
+        "cursor"
+      ],
+      "body": "---\ndescription: Project style\nalwaysApply: true\n---\n\nUse the existing code style and keep names consistent.\n"
+    }
+  ],
+  "master": "# Shared project rules\n\n- Preserve the original files.\n- Keep new work in the project folder.\n- Run the relevant tests before reporting a result.\n- Explain any remaining risks in plain English.\n",
+  "folders": [
+    {
+      "id": "icloud",
+      "title": "iCloud Drive",
+      "symbol": "cloud.fill",
+      "tone": "ocean",
+      "label": "Sketches",
+      "linked": true,
+      "items": [
+        "Home screen.pdf",
+        "Toolbar layout.svg",
+        "Research notes.md"
+      ]
+    },
+    {
+      "id": "onedrive",
+      "title": "OneDrive",
+      "symbol": "building.2.fill",
+      "tone": "indigo",
+      "label": "Reports",
+      "linked": true,
+      "items": [
+        "Weekly review.pdf",
+        "Project brief.docx",
+        "Test summary.csv"
+      ]
+    },
+    {
+      "id": "google",
+      "title": "Google Drive",
+      "symbol": "triangle.fill",
+      "tone": "jade",
+      "label": "References",
+      "linked": false,
+      "items": [
+        "Product guide.pdf",
+        "Design system.pdf"
+      ]
+    },
+    {
+      "id": "dropbox",
+      "title": "Dropbox",
+      "symbol": "shippingbox.fill",
+      "tone": "violet",
+      "label": "Design reviews",
+      "linked": false,
+      "items": [
+        "Feedback.md",
+        "Mockup.png"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "paper",
+      "title": "Report export",
+      "prompt": "Which paper size should I use?",
+      "options": [
+        "A4",
+        "Letter"
+      ],
+      "agent": "OpenAI Codex",
+      "symbol": "doc.richtext.fill",
+      "tone": "ocean"
+    },
+    {
+      "id": "charts",
+      "title": "Chart layout",
+      "prompt": "How should the charts be arranged?",
+      "options": [
+        "Side by side",
+        "One per page"
+      ],
+      "agent": "Claude Code",
+      "symbol": "chart.bar.fill",
+      "tone": "amber"
+    }
+  ]
+}

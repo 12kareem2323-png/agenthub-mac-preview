@@ -1,0 +1,115 @@
+#if PREVIEW_QA
+import AppKit
+import SwiftUI
+import MobileUI
+
+extension PreviewChecks {
+    func checkCompanion() async {
+        let model = studio.companion
+        window.appearance = NSAppearance(named:.aqua)
+        window.setContentSize(.init(width:1260,height:817))
+        await settle(400)
+        studio.sheet = .companion
+        await settle(620)
+        snap("DevicePicker",sheet:true)
+        require(window.attachedSheet?.contentView?.bounds.width == 393,"Open the phone in the Mac preview")
+        await click(125,24,sheet:true,wait:730)
+        snap("DevicePickerTablet",sheet:true)
+        require(window.attachedSheet?.contentView?.bounds.width == 814,"Switch the Mac preview to iPad")
+        await click(47,24,sheet:true,wait:710)
+        require(window.attachedSheet?.contentView?.bounds.width == 393,"Return to phone width")
+        studio.sheet = nil
+        await settle(520)
+        window.minSize = .init(width:300,height:350)
+        let host = NSHostingView(rootView:CompanionView(model:model,onLock:{}))
+        host.safeAreaRegions = []
+        host.sizingOptions = []
+        window.contentView = host
+        for (width,height,tag) in [(393,818,"Phone"),(320,568,"Compact"),(844,390,"Landscape"),(820,1030,"Tablet"),(1194,800,"Wide")] {
+            model.closeExample()
+            window.setContentSize(.init(width:width,height:height))
+            await settle(420)
+            require(abs(host.bounds.width-CGFloat(width)) < 1 && abs(host.bounds.height-CGFloat(height)) < 1,
+                    "Companion layout \(width) x \(height)")
+            snap(tag+"Inbox")
+            model.prepareExample(0)
+            await settle(460)
+            require(model.hasCurrent && !model.selectedReply.isEmpty,"Display the current profile draft in \(tag)")
+            snap(tag+"Draft")
+        }
+        window.setContentSize(.init(width:393,height:818))
+        window.appearance = NSAppearance(named:.darkAqua)
+        await settle()
+        snap("NightReply")
+        model.closeExample()
+        await settle()
+        snap("NightInbox")
+        await click(352,92,wait:440)
+        require(model.usingCompactRows,"Use compact rows")
+        snap("CompactRows")
+        await click(352,92,wait:410)
+        require(!model.usingCompactRows,"Return to comfortable rows")
+        await click(137,281,wait:410)
+        require(model.hasCurrent,"Open phone question")
+        await click(151,408,wait:380)
+        require(model.selectedReply == "Show the total first","Choose a different quick reply")
+        snap("Tapped")
+        await click(177,785,wait:490)
+        await settle(590)
+        require(window.attachedSheet != nil,"Reply waits for a review")
+        snap("ReviewReply",sheet:true)
+        await click(189,327,sheet:true,wait:720)
+        require(model.selectedReply.isEmpty && model.exampleAnswered,"Accept the local review")
+        snap("Answered")
+        await click(48,786,wait:450)
+        require(model.selectedReply == "Show the total first" && !model.exampleAnswered,"Undo the reply and recover the draft")
+        model.clearOverlays()
+        await settle(570)
+        model.showAccountsExample()
+        await settle(590)
+        require(window.attachedSheet != nil,"View separate phone labels")
+        snap("Profiles",sheet:true)
+        await click(139,272,sheet:true,wait:650)
+        require(model.activeLabel == "Study" && !model.hasCurrent,"Switch account and hide Personal reply")
+        snap("StudyInbox")
+        model.openSetupExample()
+        await settle(600)
+        await click(36,213,sheet:true,wait:410)
+        require(model.markedCount == 1,"Record a setup check without claiming a connection")
+        snap("Setup",sheet:true)
+        model.clearOverlays()
+        await settle(560)
+        model.prepareExample(0)
+        await settle(390)
+        model.exampleHandoff()
+        await settle(620)
+        snap("Handoff",sheet:true)
+        await click(185,320,sheet:true,wait:660)
+        require(model.ownerName == "Sam","Assign the example only after review")
+        snap("Assigned")
+        await click(330,156,wait:440)
+        require(model.ownerName == "You","Undo team handoff")
+        window.setContentSize(.init(width:820,height:960))
+        await settle(550)
+        await click(653,29,wait:490)
+        require(model.focusedOnReply,"Focus a request on iPad")
+        snap("FocusTablet")
+        await click(653,29,wait:520)
+        require(!model.focusedOnReply,"Bring back iPad queue")
+        await click(357,930,wait:410)
+        require(!model.hasCurrent,"Return from iPad split view to account controls")
+        let large = NSHostingView(rootView:CompanionView(model:model,onLock:{}).dynamicTypeSize(.accessibility2))
+        large.safeAreaRegions = []
+        large.sizingOptions = []
+        window.contentView = large
+        window.setContentSize(.init(width:320,height:568))
+        await settle(500)
+        snap("LargeTypeInbox")
+        model.prepareExample(1)
+        await settle(500)
+        snap("LargeTypeReply")
+        model.clearOverlays()
+        await settle(490)
+    }
+}
+#endif

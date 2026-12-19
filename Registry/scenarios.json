@@ -1,0 +1,196 @@
+{
+  "contract": "relative-to-one-base",
+  "cases": [
+    {
+      "scope": "project",
+      "path": "AGENTS.md",
+      "expected": [
+        "codex",
+        "claude-code",
+        "antigravity",
+        "cursor",
+        "devin-local"
+      ],
+      "reason": "List one file with five possible consumers. Presence alone cannot prove activation."
+    },
+    {
+      "scope": "project",
+      "path": "AGENTS.override.md",
+      "expected": [
+        "codex"
+      ],
+      "reason": "Prefer it in this directory when non-empty. Do not give it to Claude Code."
+    },
+    {
+      "scope": "project",
+      "path": "CLAUDE.md",
+      "expected": [
+        "claude-code"
+      ],
+      "reason": "Default Claude preference may shadow the AGENTS.md in this project. Import settings may alter the result."
+    },
+    {
+      "scope": "project",
+      "path": ".claude/rules/safety/build.md",
+      "expected": [
+        "claude-code"
+      ],
+      "reason": "Allow recursive rule files."
+    },
+    {
+      "scope": "home",
+      "path": ".claude.json",
+      "expected": [
+        "claude-code"
+      ],
+      "reason": "Presence only. No content read, hash, parsing, backup or edits."
+    },
+    {
+      "scope": "project",
+      "path": ".mcp.json",
+      "expected": [
+        "claude-code"
+      ],
+      "reason": "Never launch a server or trust a repository during discovery."
+    },
+    {
+      "scope": "home",
+      "path": "Library/Application Support/Claude/claude_desktop_config.json",
+      "expected": [
+        "claude-desktop"
+      ],
+      "reason": "Recognise spaces and a manual config separately from extensions."
+    },
+    {
+      "scope": "project",
+      "path": ".codex/config.toml",
+      "expected": [
+        "codex"
+      ],
+      "reason": "A match cannot establish workspace trust."
+    },
+    {
+      "scope": "home",
+      "path": ".gemini/GEMINI.md",
+      "expected": [
+        "gemini-cli",
+        "antigravity"
+      ],
+      "reason": "A shared instruction file should be listed once."
+    },
+    {
+      "scope": "project",
+      "path": ".gemini/settings.json",
+      "expected": [
+        "gemini-cli"
+      ],
+      "reason": "Keep host-specific comments and enablement separate."
+    },
+    {
+      "scope": "home",
+      "path": ".gemini/config/mcp_config.json",
+      "expected": [
+        "antigravity"
+      ],
+      "reason": "Do not use the Gemini CLI enablement file for this server."
+    },
+    {
+      "scope": "project",
+      "path": ".agents/rules/navigation.md",
+      "expected": [
+        "antigravity"
+      ],
+      "reason": "Candidate only. Check required trigger metadata separately."
+    },
+    {
+      "scope": "project",
+      "path": ".agents/rules/mobile/navigation.md",
+      "expected": [],
+      "reason": "No default recursion. Explicit rule manifests are not expanded by this draft."
+    },
+    {
+      "scope": "project",
+      "path": ".cursor/rules/always.mdc",
+      "expected": [
+        "cursor"
+      ],
+      "reason": "Match a direct child of a recursive pattern."
+    },
+    {
+      "scope": "project",
+      "path": ".cursor/rules/iOS/build.mdc",
+      "expected": [
+        "cursor"
+      ],
+      "reason": "Match a nested rule."
+    },
+    {
+      "scope": "project",
+      "path": ".cursor/rules/plain.md",
+      "expected": [],
+      "reason": "Not an Agents Window MDC rule. Terminal UI behaviour is out of this entry."
+    },
+    {
+      "scope": "project",
+      "path": ".cursorrules",
+      "expected": [
+        "cursor"
+      ],
+      "reason": "Explain the legacy format."
+    },
+    {
+      "scope": "home",
+      "path": ".codeium/windsurf/mcp_config.json",
+      "expected": [
+        "windsurf"
+      ],
+      "reason": "The original configuration remains inspection only."
+    },
+    {
+      "scope": "project",
+      "path": ".windsurfrules",
+      "expected": [
+        "windsurf"
+      ],
+      "reason": "A legacy direct match. The user may separately enable imports."
+    },
+    {
+      "scope": "project",
+      "path": ".devin/mcp_config.local.json",
+      "expected": [
+        "devin-local"
+      ],
+      "reason": "A personal project override is not a shared project setting."
+    },
+    {
+      "scope": "home",
+      "path": ".codex/auth.json",
+      "expected": [],
+      "reason": "Credential storage is never a project input."
+    },
+    {
+      "scope": "project",
+      "path": ".env",
+      "expected": [],
+      "reason": "Skip even when it is adjacent to a supported config."
+    },
+    {
+      "scope": "home",
+      "path": "AGENTS.md",
+      "expected": [],
+      "reason": "Do not interpret an arbitrary home file as the personal Codex instructions."
+    },
+    {
+      "scope": "project",
+      "path": "output/report.pdf",
+      "expected": [],
+      "reason": "An output item can be listed by metadata without being an editable configuration."
+    },
+    {
+      "scope": "project",
+      "path": "random.toml",
+      "expected": [],
+      "reason": "Do not parse by extension alone."
+    }
+  ]
+}

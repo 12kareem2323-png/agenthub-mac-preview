@@ -1,0 +1,11 @@
+# Keep the generated single-file demo byte-identical across checkouts.
+/index.html text eol=lf linguist-generated=true
+/Showcase/*.js text eol=lf
+/Showcase/*.html text eol=lf
+/Showcase/*.css text eol=lf
+/Showcase/media/*.svg text eol=lf
+/Docs/Research/matrix.csv -text
+*.mp4 binary
+*.jpg binary
+*.png binary
+*.pdf binary
