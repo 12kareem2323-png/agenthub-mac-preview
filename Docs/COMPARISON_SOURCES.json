@@ -1,0 +1,185 @@
+{
+  "reviewDate": "2026-12-18",
+  "sources": [
+    {
+      "name": "Sozoro",
+      "owner": "K9i-0/sozoro",
+      "license": "MIT",
+      "licurl": "https://github.com/K9i-0/sozoro/blob/main/LICENSE",
+      "licsha": "709a8c459189d89ba12f5a08d30a7caa90aa2a38",
+      "file": "https://github.com/K9i-0/sozoro/blob/main/README.md",
+      "sha": "e34f41cc71d7bc205df0deba9355a7d228e4b533"
+    },
+    {
+      "name": "Happy",
+      "owner": "slopus/happy",
+      "license": "MIT",
+      "licurl": "https://github.com/slopus/happy/blob/main/LICENSE",
+      "licsha": "da0b4ae30a42be8db9776eb887acb671b19699a0",
+      "file": "https://github.com/slopus/happy/blob/main/README.md",
+      "sha": "4233039fae6fa3d19827afc8d0821756530c971e"
+    },
+    {
+      "name": "HAPI",
+      "owner": "tiann/hapi",
+      "license": "AGPL 3",
+      "licurl": "https://github.com/tiann/hapi/blob/main/LICENSE",
+      "licsha": "570d97a183f88ad02898c4279668b93e0657be71",
+      "file": "https://github.com/tiann/hapi/blob/main/README.md",
+      "sha": "b3717423bd7acb6db75ad1b2b5e854d1a5ca1d5e"
+    },
+    {
+      "name": "Remodex",
+      "owner": "Emanuele-web04/remodex",
+      "license": "Apache 2.0",
+      "licurl": "https://github.com/Emanuele-web04/remodex/blob/main/LICENSE",
+      "licsha": "ac750b1134840aaa67798a1a9a2a8139e5f7b2d3",
+      "file": "https://github.com/Emanuele-web04/remodex/blob/main/README.md",
+      "sha": "6ef32f304e941a1fa3c3350b28526199a0f40fc6"
+    },
+    {
+      "name": "Pane",
+      "owner": "greenfield-inc/Pane",
+      "license": "AGPL 3",
+      "licurl": "https://github.com/greenfield-inc/Pane/blob/main/LICENSE",
+      "licsha": "49bf8311d356561369a918e49cfaaf781bcb5b0b",
+      "file": "https://github.com/greenfield-inc/Pane/blob/main/README.md",
+      "sha": "4dae5fbd3b6bba4b7df5875a5bb37ef0d0d06037"
+    },
+    {
+      "name": "OpenCodex",
+      "owner": "mjmkk/opencodex",
+      "license": "Apache 2.0",
+      "licurl": "https://github.com/mjmkk/opencodex/blob/main/LICENSE",
+      "licsha": "a28193ecb13dba30efa1cc6029f17e517408ad63",
+      "file": "https://github.com/mjmkk/opencodex/blob/main/README.md",
+      "sha": "77f3aa9d956e6cb7cb4a603077d57e809e95d4d0"
+    },
+    {
+      "name": "Kiteline",
+      "owner": "hon6/kiteline",
+      "license": "AGPL 3",
+      "licurl": "https://github.com/hon6/kiteline/blob/main/LICENSE",
+      "licsha": "be3f7b28e564e7dd05eaf59d64adba1a4065ac0e",
+      "file": "https://github.com/hon6/kiteline/blob/main/README.md",
+      "sha": "f69d25ad8f9062753a3c3f3f4f1dc0b1b9dcd180"
+    },
+    {
+      "name": "Turnrail",
+      "owner": "kosukesaigusa/codex-turnrail",
+      "license": "Apache 2.0",
+      "licurl": "https://github.com/kosukesaigusa/codex-turnrail/blob/main/LICENSE",
+      "licsha": "4606e72e042564097e8780d66c1d4dcb611869bd",
+      "file": "https://github.com/kosukesaigusa/codex-turnrail/blob/main/README.md",
+      "sha": "8389a1946a8051e44a12b9ea804d89fa946ea1bb"
+    },
+    {
+      "name": "CodexBar",
+      "owner": "steipete/CodexBar",
+      "license": "MIT",
+      "licurl": "https://github.com/steipete/CodexBar/blob/main/LICENSE",
+      "licsha": "0ae0cb57d8c6c1417f796b39fc0d6a7f2f7c5c39",
+      "file": "https://github.com/steipete/CodexBar/blob/main/README.md",
+      "sha": "9449804bd38957974e24782b39d9e1b040dfc028"
+    },
+    {
+      "name": "Codex Account Switcher",
+      "owner": "edihasaj/codex-account-switcher",
+      "license": "MIT",
+      "licurl": "https://github.com/edihasaj/codex-account-switcher/blob/main/LICENSE",
+      "licsha": "566ac8c78635cb68de3124c5913c730429c2e7ce",
+      "file": "https://github.com/edihasaj/codex-account-switcher/blob/main/README.md",
+      "sha": "69bab004c5f144704210a408ab09f719db0ff357"
+    },
+    {
+      "name": "Chauffeur",
+      "owner": "cliq/chauffeur",
+      "license": "MIT",
+      "licurl": "https://github.com/cliq/chauffeur/blob/main/LICENSE",
+      "licsha": "a7f75424c4a5233c9795793b281588c30c0e20a4",
+      "file": "https://github.com/cliq/chauffeur/blob/main/README.md",
+      "sha": "d718c295775e3895423d6d8d4e04020169d5eba7"
+    },
+    {
+      "name": "CodexMonitor",
+      "owner": "Dimillian/CodexMonitor",
+      "license": "MIT",
+      "licurl": "https://github.com/Dimillian/CodexMonitor/blob/main/LICENSE",
+      "licsha": "d108906decfdfc22123d75c4ed099667f7b66a81",
+      "file": "https://github.com/Dimillian/CodexMonitor/blob/main/README.md",
+      "sha": "8b21f43dd88bd0a974000aa2f4ad250632408bb1"
+    },
+    {
+      "name": "CodMate",
+      "owner": "loocor/codmate",
+      "license": "Apache 2.0",
+      "licurl": "https://github.com/loocor/codmate/blob/main/LICENSE",
+      "licsha": "03a55f15ca2a8272e72cecba5a84da6c242f310f",
+      "file": "https://github.com/loocor/codmate/blob/main/README.md",
+      "sha": "53385c9f239f7cc7365433d6ccb46119e55f7ecf"
+    },
+    {
+      "name": "AgentHub by James Rochabrun",
+      "owner": "jamesrochabrun/AgentHub",
+      "license": "MIT",
+      "licurl": "https://github.com/jamesrochabrun/AgentHub/blob/main/LICENSE",
+      "licsha": "5f0d62d6a7d3d73cc574effefc3a8f26da7180be",
+      "file": "https://github.com/jamesrochabrun/AgentHub/blob/main/README.md",
+      "sha": "34364a8b5b523077bb6947430b96f3ccc2b1e969"
+    },
+    {
+      "name": "Vibe Kanban",
+      "owner": "BloopAI/vibe-kanban",
+      "license": "Apache 2.0",
+      "licurl": "https://github.com/BloopAI/vibe-kanban/blob/main/LICENSE",
+      "licsha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "file": "https://github.com/BloopAI/vibe-kanban/blob/main/README.md",
+      "sha": "e4752cf31813091f71f11d6a6e83a933c0a21d76"
+    },
+    {
+      "name": "Superagent Desktop",
+      "owner": "pungme/superagent-desktop",
+      "license": "MIT",
+      "licurl": "https://github.com/pungme/superagent-desktop/blob/main/LICENSE",
+      "licsha": "913899c8a08e3a2680fa192321e33ff09a19c85e",
+      "file": "https://github.com/pungme/superagent-desktop/blob/main/README.md",
+      "sha": "c451ae960265ac29abf3c9af3e1e07ff5b2bb058"
+    },
+    {
+      "name": "KeepingYouAwake",
+      "owner": "newmarcel/KeepingYouAwake",
+      "license": "MIT",
+      "licurl": "https://github.com/newmarcel/KeepingYouAwake/blob/main/LICENSE",
+      "licsha": "631931d9132b480bffe8865c3ca125196acb6977",
+      "file": "https://github.com/newmarcel/KeepingYouAwake/blob/main/README.md",
+      "sha": "db2043e2e5a9b17a9390dc7d5b4cf744c2f7d831"
+    },
+    {
+      "name": "Rulesync",
+      "owner": "dyoshikawa/rulesync",
+      "license": "MIT",
+      "licurl": "https://github.com/dyoshikawa/rulesync/blob/main/LICENSE",
+      "licsha": "b756f7253dfb15198056757fec62f70e6b096aab",
+      "file": "https://github.com/dyoshikawa/rulesync/blob/main/README.md",
+      "sha": "d0d7d77511fa4a8e51a2d4e2c99f6d44a939f441"
+    },
+    {
+      "name": "Ruler",
+      "owner": "intellectronica/ruler",
+      "license": "MIT",
+      "licurl": "https://github.com/intellectronica/ruler/blob/main/LICENSE",
+      "licsha": "6e1f9161e5b20477e0e198d9ec98d049446e4643",
+      "file": "https://github.com/intellectronica/ruler/blob/main/README.md",
+      "sha": "239ac9a781b9212ebc758bbb59932d12bd263c12"
+    },
+    {
+      "name": "OpenAI Codex",
+      "owner": "openai/codex",
+      "license": "Apache 2.0",
+      "licurl": "https://github.com/openai/codex/blob/main/LICENSE",
+      "licsha": "4606e72e042564097e8780d66c1d4dcb611869bd",
+      "file": "https://github.com/openai/codex/blob/main/README.md",
+      "sha": "06b02fced7db972084bf0188cb03f60375b51c1c"
+    }
+  ]
+}
