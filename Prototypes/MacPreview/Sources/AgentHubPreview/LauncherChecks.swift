@@ -69,6 +69,18 @@ extension PreviewChecks {
         await click(614,544)
         let board=NSPasteboard(name:.init("local.agenthub.tests.request"))
         require(board.string(forType:.string)?.hasPrefix("How can") == true,"Copy only to an isolated test clipboard")
+        let version = board.changeCount
+        studio.gate.lock()
+        require(!studio.copyRequest(for:wallet) && board.changeCount == version,
+                "A delayed copy after locking cannot change the clipboard")
+        studio.openCodex(.draft(wallet,nil),copy:true)
+        require(studio.sheet == nil && !studio.launch.busy,"A delayed handoff after locking cannot open a sheet")
+        if let change = try? ShortcutChangeSet(before:studio.launch.snapshot,after:[]) {
+            studio.applyList(change,imported:false)
+            require(!studio.launch.busy && studio.launch.entries.count == 12,
+                    "A delayed confirmation cannot edit the shortcut list while locked")
+        } else { require(false,"Construct a valid list change for the locked-state test") }
+        studio.gate.fixtureResult(true)
         await click(320,300)
         require(studio.launch.selected?.label=="Atlas Studio","Switch shortcuts")
         guard let atlas=studio.launch.selected else { return }

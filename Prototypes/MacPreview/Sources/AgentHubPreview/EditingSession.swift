@@ -7,6 +7,21 @@ import DemoModel
     var title = ""
     var folder = ""
     var chat = ""
+    var severalFolders = false
+    private(set) var pastedPaths = ""
+    private(set) var pasteTooLarge = false
+    private(set) var pathsVersion = 0
+
+    // Keep a rejected paste from accidentally submitting the previous contents.
+    func setPaths(_ value: String) {
+        guard value.utf8.count <= FolderBatch.byteLimit else {
+            pasteTooLarge = true
+            pathsVersion &+= 1
+            return
+        }
+        pastedPaths = value
+        pasteTooLarge = false
+    }
     var checked:Set<String> = []
     var search = ""
     var perProject = true
@@ -49,6 +64,7 @@ import DemoModel
     }
 
     init(_ dialog:Dialog? = nil) {
+        if case .addFolders = dialog { severalFolders = true }
         if case .editShortcut(let original) = dialog {
             title = original.label
             folder = original.folder ?? ""

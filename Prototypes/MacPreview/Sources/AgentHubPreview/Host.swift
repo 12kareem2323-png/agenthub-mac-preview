@@ -91,7 +91,7 @@ enum CodexBridge {
     let accounts = WorkspaceAccounts()
     var snapshot = ShortcutSnapshot.empty
     var focusDetail = false
-    var draftsOnly = false
+    var draftsOnly = false { didSet { if draftsOnly != oldValue { invalidateReview() } } }
     var currentProfile:UUID? { usingExamples ? nil : accounts.book.active(selected) }
     func profileName(for project:ProjectLink?) -> String {
         accounts.name(accounts.book.active(project))
@@ -99,11 +99,34 @@ enum CodexBridge {
     var currentCaption:String { usingExamples ? "Sample projects" : profileName(for:selected) }
     var draftCount:Int { entries.filter { !details(for:$0).isEmpty }.count }
     var offered: [ProjectLink] = []
-    var selection:String? { didSet { if selection != oldValue { invalidateReview() } } }
+    private var previousProject: ProjectLink?
+    var selection:String? {
+        didSet {
+            guard selection != oldValue else { return }
+            invalidateReview()
+            guard let selection else { previousProject = nil; return }
+            // The first item is selected implicitly when the list first opens.
+            let previous = oldValue.map { id in entries.first { $0.id == id } } ?? entries.first
+            if let previous, previous.id != selection { previousProject = previous }
+        }
+    }
+    var lastProject:ProjectLink? {
+        guard let previousProject, entries.contains(previousProject), previousProject != selected else { return nil }
+        return previousProject
+    }
+    func jumpBack() {
+        guard let last = lastProject else { return }
+        let current = selected
+        let focused = focusDetail
+        resetFilters()
+        focusDetail = focused
+        selection = last.id
+        previousProject = current
+    }
     private(set) var draftRevision:UInt64 = 0
     func invalidateReview() { draftRevision &+= 1 }
-    var filter = ""
-    var scope = ProjectSource.all
+    var filter = "" { didSet { if filter != oldValue { invalidateReview() } } }
+    var scope = ProjectSource.all { didSet { if scope != oldValue { invalidateReview() } } }
     private struct WorkingDraft {
         var task = ProjectTask.ask
         var detail = ""
@@ -166,12 +189,10 @@ enum CodexBridge {
         (usingExamples ? sampleDrafts[item] : personalDrafts[key(for:item)]) ?? .init()
     }
     private func saveDraft(_ draft:WorkingDraft,for item:ProjectLink) {
-        // Clearing the last character must not silently move the editor to the
-        // next project in the filtered list while the user is still typing.
-        if draftsOnly && draft.detail.isEmpty && selected == item {
-            selection = item.id
-            draftsOnly = false
-        }
+        // Searching can preview the first match without changing selection.
+        // An edit makes that match the user's destination, even after Escape.
+        if selection != item.id { selection = item.id }
+        if draftsOnly && draft.detail.isEmpty { draftsOnly = false }
         invalidateReview()
         if usingExamples { sampleDrafts[item] = draft }
         else { personalDrafts[key(for:item)] = draft }
@@ -198,11 +219,20 @@ enum CodexBridge {
         saveDraft(draft,for:item)
     }
     func clearSampleDrafts() { invalidateReview(); sampleDrafts.removeAll() }
+    func willClearDrafts(_ plan:ShortcutChangeSet) -> Bool {
+        // Warn even when the note belongs to another account. Do not reveal
+        // its contents, count or account label in this confirmation.
+        plan.removals.contains { removed in
+            if plan.isEdit, let added = plan.additions.first, removed.sharesAccountRoute(with:added) { return false }
+            return personalDrafts.contains { $0.key.item == removed && !$0.value.detail.isEmpty }
+        }
+    }
     func afterApproval(_ plan:ShortcutChangeSet) {
         invalidateReview()
         // A rename preserves a draft only when both destinations are exactly the same.
         if plan.isEdit, let old=plan.removals.first, let new=plan.additions.first,
            old.folder == new.folder, old.thread == new.thread {
+            if previousProject == old { previousProject = new }
             for (destination,draft) in personalDrafts where destination.item == old {
                 personalDrafts[Destination(item:new,profile:destination.profile)] = draft
             }
@@ -210,6 +240,7 @@ enum CodexBridge {
         personalDrafts = personalDrafts.filter { plan.after.contains($0.key.item) }
         offered.removeAll { row in plan.after.contains(where:{ $0.id == row.id }) }
         selection = plan.additions.first?.id ?? plan.after.first?.id
+        if let previousProject, !plan.after.contains(previousProject) { self.previousProject = nil }
         resetFilters()
     }
     func resetFilters() { filter = ""; scope = .all; draftsOnly = false; focusDetail = false }
@@ -218,21 +249,38 @@ enum CodexBridge {
     var busy = false
     var warning: String?
     var importFailed = false
-    var usingExamples = false { didSet { if oldValue != usingExamples { invalidateReview() } } }
+    var usingExamples = false {
+        didSet {
+            guard oldValue != usingExamples else { return }
+            invalidateReview()
+            selection = nil
+            previousProject = nil
+            if !usingExamples { sampleDrafts.removeAll() }
+        }
+    }
     let timer = AwakeTimer()
     static let examples: [ProjectLink] = [
         "Wallet Studio","Atlas Studio","Beacon API","Daily Notes","Orbit Design","Tempo","Studio Calendar",
         "Field Guide","Lab Monitor","Parcel","Canvas Web","Archive"
     ].compactMap { try? ProjectLink(label:$0,folder:"/Users/example/Projects/" + $0) }
     var entries: [ProjectLink] { usingExamples ? Self.examples : snapshot.entries }
-    var visible: [ProjectLink] {
-        entries.filter { item in
-            (!draftsOnly || !details(for:item).isEmpty) &&
-            (scope.matches(item,query:filter) ||
-             (!usingExamples && !filter.isEmpty && scope.matches(item,query:"") && profileName(for:item).localizedStandardContains(filter)))
-        }
+    private func matchesSearch(_ item: ProjectLink) -> Bool {
+        if filter.isEmpty { return scope.matches(item,query:"") }
+        return scope.matches(item,query:filter,account:usingExamples ? "" : profileName(for:item))
     }
-    var selected: ProjectLink? { visible.first { $0.id == selection } ?? visible.first }
+    var matching: [ProjectLink] { entries.filter { matchesSearch($0) } }
+    var filteredDraftCount: Int { matching.lazy.filter { !self.details(for:$0).isEmpty }.count }
+    var visible: [ProjectLink] {
+        draftsOnly ? matching.filter { !details(for:$0).isEmpty } : matching
+    }
+    var selected: ProjectLink? {
+        let list = entries
+        func available(_ item: ProjectLink) -> Bool {
+            matchesSearch(item) && (!draftsOnly || !details(for:item).isEmpty)
+        }
+        if let selection, let active = list.first(where:{ $0.id == selection }), available(active) { return active }
+        return list.first(where:{ available($0) })
+    }
     func neighbour(_ offset:Int) -> ProjectLink? {
         let projects = visible
         guard let selected, let index = projects.firstIndex(of:selected),
@@ -317,10 +365,11 @@ struct DesktopRequest:Identifiable,Equatable {
 
 extension Studio {
     func applyList(_ plan: ShortcutChangeSet, imported: Bool) {
-        guard launch.maySave, !launch.usingExamples else { return }
+        guard gate.phase == .open, launch.maySave, !launch.usingExamples else { return }
         launch.busy = true
         Task {
             defer { launch.busy = false }
+            guard gate.phase == .open else { return }
             do {
                 launch.snapshot = try await launch.vault.approve(plan)
                 if imported { launch.offered.removeAll() }
@@ -333,15 +382,16 @@ extension Studio {
             }
         }
     }
-    func addProject() {
+    func addProject(several:Bool = false) {
         guard launch.maySave else { return }
         launch.usingExamples = false
         launch.resetFilters()
         navigate(.projects)
-        present(.addShortcut)
+        present(several ? .addFolders : .addShortcut)
     }
     @discardableResult func copyRequest(for item:ProjectLink) -> Bool {
-        guard launch.selected == item, !launch.pasteRejected(item) else { return false }
+        guard gate.phase == .open, !launch.accounts.working, launch.selected == item,
+              !launch.pasteRejected(item) else { return false }
         do {
             let request = try launch.task.composed(launch.details(for:item))
             #if PREVIEW_QA
@@ -359,7 +409,7 @@ extension Studio {
         } catch { errorText = error.localizedDescription; return false }
     }
     func openCodex(_ action:CodexTarget,copy:Bool = false) {
-        guard !launch.busy, !launch.accounts.working else { return }
+        guard gate.phase == .open, !launch.busy, !launch.accounts.working else { return }
         if action == .connections {
             guard !copy else { return }
             dispatchToCodex(action,request:nil)
@@ -377,7 +427,7 @@ extension Studio {
     }
 
     func canAccept(_ ticket:DesktopRequest) -> Bool {
-        guard case .handoff(let presented) = sheet, presented.id == ticket.id,
+        guard gate.phase == .open, case .handoff(let presented) = sheet, presented.id == ticket.id,
               !launch.busy, !launch.accounts.working else { return false }
         return presented == ticket && ticket.matches(launch)
     }

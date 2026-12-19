@@ -27,6 +27,9 @@ struct CommandSheet: View {
         output.append(PaletteItem(icon:"person.2",label:"ChatGPT accounts",context:"⌘,") { studio.present(.accounts) })
         output.append(PaletteItem(icon: "questionmark.circle",label: "Quick guide",context: "Help") { studio.present(.guide) })
         if studio.launch.maySave {
+            output.append(PaletteItem(icon:"square.stack",label:"Add several folders",context:"⇧⌘N") {
+                studio.addProject(several:true)
+            })
             output.insert(PaletteItem(icon:"folder.badge.plus",label:"Add a project",context:"⌘N") {
                 studio.addProject()
             },at:0)
@@ -42,6 +45,12 @@ struct CommandSheet: View {
         for profile in Profile.allCases where studio.lab.profile != profile {
             output.append(PaletteItem(icon: profile.symbol, label: "Switch to \(profile.label)",context: "Profile") {
                 studio.review(.profile(profile))
+            })
+        }
+        if let previous = studio.launch.lastProject {
+            output.append(PaletteItem(icon:"arrow.uturn.backward",label:"Back to " + previous.label,context:"⌘J") {
+                studio.launch.jumpBack()
+                studio.navigate(.projects)
             })
         }
         for item in studio.launch.snapshot.entries {
@@ -93,7 +102,7 @@ struct CommandSheet: View {
         VStack(alignment: .leading,spacing: 0) {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Color.sub)
-                TextField("Search actions, agents and files", text: $search)
+                TextField("Search projects, actions or agents", text: $search)
                     .textFieldStyle(.plain).font(.system(size: 16)).focused($typing)
                     .onSubmit { if choices.indices.contains(index) { choose(choices[index]) } }
                     .onChange(of: search) { index = 0 }

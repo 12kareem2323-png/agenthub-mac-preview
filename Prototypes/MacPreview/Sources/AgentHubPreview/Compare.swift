@@ -148,7 +148,7 @@ struct GuideSheet: View {
                        detail:"Keep shortcuts here. Use Codex to work in a real project.")
             ScrollView {
             VStack(spacing: 3) {
-                line(.projects, "Open a Mac project", "Use ⌘N to add a folder or chat and ⇧⌘E to edit it.")
+                line(.projects, "Open a Mac project", "Add one shortcut with ⌘N or paste a list of folders with ⇧⌘N.")
                 line(.remote, "Continue on another device", "Pair in ChatGPT and keep this Mac awake.")
                 line(.builder, "Make instructions for an agent", "Choose a task, select rules and copy the result.")
                 line(.compare, "Check two versions", "Paste two pieces of plain text to compare changes.")
@@ -157,7 +157,7 @@ struct GuideSheet: View {
             }
             }.frame(height:314)
             HStack {
-                Text("Use ⌘K for actions and ⌘F for search.").font(.system(size: 12.3)).foregroundStyle(Color.sub)
+                Text("⌘K Actions    ⌘F Search    ⌘J Last project").font(.system(size: 12.3)).foregroundStyle(Color.sub)
                 Spacer()
                 ActionButton(title:"Close") { studio.sheet = nil }.keyboardShortcut(.cancelAction)
             }

@@ -160,10 +160,7 @@ struct ProjectScreen: View {
                 if let item = launch.selected {
                     ProjectDetails(studio:studio,item:item).id(item)
                 } else {
-                    VStack(spacing:5) {
-                        EmptyPane(icon:"magnifyingglass",title:"No matching projects",detail:"Try another name or show the whole list.").fixedSize(horizontal:false,vertical:true)
-                        ActionButton(title:"Show all projects",icon:"arrow.counterclockwise") { launch.resetFilters() }
-                    }.frame(maxWidth:.infinity,maxHeight:.infinity)
+                    EmptyProjectResults(launch:launch)
                 }
             }
         }
@@ -195,7 +192,6 @@ struct ProjectScreen: View {
         studio.launch.usingExamples = false
         studio.launch.selection = nil
         studio.launch.resetFilters()
-        studio.launch.clearSampleDrafts()
     }
     private func restore() {
         let snapshot = studio.launch.snapshot
@@ -255,6 +251,10 @@ struct ProjectScreen: View {
                     Label("Your project list stays on this Mac.",systemImage:"lock.shield")
                         .font(.system(size:12.5)).foregroundStyle(Color.sub)
                     Spacer()
+                    ActionButton(title:"Add several folders",icon:"folder.badge.plus",compact:true) {
+                        studio.addProject(several:true)
+                    }.disabled(!studio.launch.maySave)
+                        .accessibilityIdentifier("welcome.addFolders").help("Paste project paths from Finder  ⇧⌘N")
                     if studio.launch.snapshot.previous != nil {
                         ActionButton(title:"Restore list",icon:"arrow.uturn.backward") { restore() }
                     }
@@ -278,14 +278,15 @@ struct ProjectScreen: View {
     }
 }
 
-@MainActor private func shortcutIcon(_ item:ProjectLink, side:CGFloat) -> some View {
+@MainActor @ViewBuilder private func shortcutIcon(_ item:ProjectLink, side:CGFloat) -> some View {
     let icons=["wallet.bifold","mountain.2","chevron.left.forwardslash.chevron.right","note.text",
                "square.3.layers.3d","music.note","calendar","book","waveform.path.ecg","shippingbox","rectangle.split.3x1","archivebox"]
     let tones=["jade","violet","ocean","amber","rose","indigo","ocean","jade","rose","amber","violet","slate"]
-    if let index = Launchpad.examples.firstIndex(of:item) {
-        return Glyph(name:icons[index],tone:tones[index],side:side)
+    if let index = Launchpad.examples.firstIndex(of:item), icons.indices.contains(index), tones.indices.contains(index) {
+        Glyph(name:icons[index],tone:tones[index],side:side)
+    } else {
+        ProjectBadge(item:item,side:side)
     }
-    return Glyph(name:item.folder == nil ? "bubble.left.and.bubble.right" : "folder.fill",tone:"jade",side:side)
 }
 
 struct ProjectDetails: View {
@@ -305,6 +306,9 @@ struct ProjectDetails: View {
                         }
                     }
                     Spacer()
+                    if launch.focusDetail, let last = launch.lastProject {
+                        TinyButton(icon:"arrow.uturn.backward",label:"Back to " + last.label + " (⌘J)") { launch.jumpBack() }
+                    }
                     if !launch.usingExamples {
                         ActionButton(title:"Edit",icon:"pencil",compact:true) { studio.sheet = .editShortcut(item) }
                             .disabled(!launch.maySave).help("Edit shortcut (⇧⌘E)")

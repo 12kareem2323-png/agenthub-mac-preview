@@ -131,7 +131,12 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
         panel.displayIfNeeded()
     }
 
-    func applicationDidBecomeActive(_ notification:Notification) { revealIfReady() }
+    func applicationDidBecomeActive(_ notification:Notification) {
+        // Activation only completes an unlock that the owner prompt already approved.
+        // Opening any other window must never start an authenticated session.
+        guard awaitingActivation != nil else { return }
+        revealIfReady()
+    }
     func applicationWillResignActive(_ notification:Notification) {
         // macOS can temporarily deactivate the app while presenting the owner prompt.
         guard authenticatedWorkspace else { return }
@@ -255,6 +260,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
         item(main, "Quit AgentHub Preview", #selector(NSApplication.terminate(_:)), "q")
         let file = menu("File")
         item(file,"Add a project…",#selector(addProject),"n",own:true)
+        item(file,"Add several folders…",#selector(addFolders),"n",mask:[.command,.shift],own:true)
         item(file,"Edit shortcut…",#selector(editProject),"e",mask:[.command,.shift],own:true)
         let edit = menu("Edit")
         item(edit,"Undo typing", Selector(("undo:")), "z")
@@ -273,6 +279,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
         item(view,"Team inbox on iPhone and iPad…",#selector(companion),"i",mask:[.command,.shift],own:true)
         item(view,"Commands…",#selector(palette),"k",own:true)
         item(view,"Find project or connection",#selector(search),"f",own:true)
+        item(view,"Switch back to last project",#selector(jumpBack),"j",own:true)
         item(view,"Previous project",#selector(previousProject),"[",mask:[.option,.command],own:true)
         item(view,"Next project",#selector(nextProject),"]",mask:[.option,.command],own:true)
         item(view,"Toggle Sidebar",#selector(sidebar),"s",mask:[.control,.command],own:true)
@@ -295,9 +302,10 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
         if menuItem.action == #selector(lockWorkspace) { return true }
         guard let studio, studio.sheet == nil, studio.errorText == nil else { return false }
         switch menuItem.action {
+        case #selector(jumpBack): return studio.area == .projects && studio.launch.lastProject != nil
         case #selector(previousProject): return studio.area == .projects && studio.launch.neighbour(-1) != nil
         case #selector(nextProject): return studio.area == .projects && studio.launch.neighbour(1) != nil
-        case #selector(addProject): return studio.launch.maySave
+        case #selector(addProject), #selector(addFolders): return studio.launch.maySave
         case #selector(editProject): return studio.area == .projects && studio.launch.maySave && !studio.launch.usingExamples && studio.launch.selected != nil
         case #selector(undoChange): return studio.lab.canUndo
         case #selector(reviewEditor): return studio.area == .master || (studio.area == .rules && studio.dirty(studio.document))
@@ -308,9 +316,11 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
         }
         return true
     }
+    @objc private func jumpBack() { studio?.launch.jumpBack() }
     @objc private func previousProject() { studio?.launch.moveSelection(-1) }
     @objc private func nextProject() { studio?.launch.moveSelection(1) }
     @objc private func addProject() { studio?.addProject() }
+    @objc private func addFolders() { studio?.addProject(several:true) }
     @objc private func editProject() {
         guard let studio, !studio.launch.usingExamples, let item = studio.launch.selected else { return }
         studio.sheet = .editShortcut(item)

@@ -4,6 +4,7 @@
 // Apache-2.0. Modified for AgentHub by Karim Eldamaty, 2026-12-18. See Support/Licenses.
 // Adapted from loocor/codmate, views/Content/ContentView+Detail.swift at 2091c39609db97f6779030d014d0c60b5e4ee571.
 // Apache-2.0. Modified for AgentHub by Karim Eldamaty, 2026-12-18. See Support/Licenses.
+// Updated on 19 December to preserve search and show per-filter draft totals.
 // Changed project scopes, controls and detail layout. No terminal or session discovery.
 import SwiftUI
 import DemoModel
@@ -27,6 +28,11 @@ struct SessionNavigationView<ProjectsContent: View>: View {
                     Text(launch.usingExamples ? "Samples" : "Projects")
                         .font(.system(size:18.5,weight:.bold))
                     Spacer(minLength:4)
+                    if let last = launch.lastProject {
+                        TinyButton(icon:"arrow.uturn.backward",label:"Back to " + last.label + " (⌘J)",size:14) {
+                            launch.jumpBack()
+                        }.accessibilityIdentifier("projects.jump")
+                    }
                     if launch.usingExamples {
                         ActionButton(title:"Done",compact:true,action:endExamples)
                     } else {
@@ -35,8 +41,8 @@ struct SessionNavigationView<ProjectsContent: View>: View {
                             .help("New project (⌘N)").accessibilityLabel("New project").disabled(!launch.maySave)
                     }
                 }.frame(height:37)
-                ToolbarSearchField(placeholder:"Search projects",text:$launch.filter,onFocusChange:{ _ in },
-                    onSubmit:{ launch.selection = launch.visible.first?.id },focusTick:focusTick,
+                ToolbarSearchField(placeholder:launch.usingExamples ? "Search samples" : "Project or account",text:$launch.filter,onFocusChange:{ _ in },
+                    onSubmit:{ if let first = launch.visible.first { launch.selection = first.id } },focusTick:focusTick,
                     onCancel:{ launch.resetFilters() })
                     .frame(height:30)
                 if !launch.usingExamples {
@@ -46,12 +52,12 @@ struct SessionNavigationView<ProjectsContent: View>: View {
                 }
                 HStack(spacing:4) {
                     scopeAllRow(title:"List",isSelected:!launch.draftsOnly,icon:"rectangle.stack",
-                                count:(launch.visible.count,launch.entries.count)) {
-                        launch.resetFilters()
+                                count:(launch.matching.count,launch.entries.count)) {
+                        launch.draftsOnly = false
                     }
                     scopeAllRow(title:"Drafts",isSelected:launch.draftsOnly,icon:"square.and.pencil",
-                                count:(launch.draftCount,launch.draftCount)) {
-                        launch.draftsOnly.toggle()
+                                count:(launch.filteredDraftCount,launch.draftCount)) {
+                        launch.draftsOnly = true
                     }
                 }
             }.padding(.horizontal,13).padding(.top,10).padding(.bottom,9)
@@ -59,7 +65,9 @@ struct SessionNavigationView<ProjectsContent: View>: View {
             Divider()
             HStack(spacing:8) {
                 if launch.usingExamples {
-                    ActionButton(title:"Leave samples",icon:"xmark",compact:true,action:endExamples)
+                    Label("Practice only",systemImage:"square.stack.3d.up")
+                        .font(.system(size:12.5)).foregroundStyle(Color.sub)
+                        .help("Choose Done to leave samples and clear the practice drafts.")
                 } else {
                     if !launch.offered.isEmpty {
                         ActionButton(title:"Review list",icon:"list.bullet",compact:true,action:review)
@@ -86,14 +94,15 @@ struct SessionNavigationView<ProjectsContent: View>: View {
         HStack(spacing: 5) {
             Image(systemName: icon)
                 .foregroundStyle(isSelected ? Color.sea : Color.sub)
-                .font(.caption)
+                .font(.system(size:12,weight:.medium))
             Text(title)
-                .font(.caption)
+                .font(.system(size:12.5,weight:isSelected ? .semibold : .medium))
                 .foregroundStyle(isSelected ? Color.sea : Color.ink)
             Spacer(minLength: 0)
             if let pair = count {
-                Text(pair.visible == pair.total ? String(pair.total) : "\(pair.visible)/\(pair.total)")
-                    .font(.caption2.monospacedDigit())
+                Text(String(pair.visible))
+                    .help("\(pair.visible) matching of \(pair.total) total")
+                    .font(.system(size:12,weight:.medium).monospacedDigit())
                     .foregroundStyle(isSelected ? Color.sea : Color.sub)
             }
         }

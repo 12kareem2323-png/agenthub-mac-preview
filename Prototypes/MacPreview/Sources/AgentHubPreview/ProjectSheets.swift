@@ -6,14 +6,25 @@ struct AddProjectSheet: View {
     @Bindable var input:EditingSession
     var original:ProjectLink? = nil
     @ViewState private var warning: String?
-    @FocusState private var pathFocus: Bool
+    private var suggested:String? {
+        guard original == nil, input.title.isEmpty else { return nil }
+        return FolderBatch.suggestedName(for:input.folder)
+    }
     var body: some View {
+        if original == nil && input.severalFolders {
+            FolderBatchSheet(studio:studio,input:input)
+        } else {
+            single
+        }
+    }
+
+    private var single:some View {
         VStack(alignment:.leading,spacing:15) {
             SheetTitle(symbol:original == nil ? "folder.badge.plus" : "pencil",title:original == nil ? "Add a project" : "Edit shortcut",
                        detail:"Use a folder, an existing Codex chat or both. Only the shortcut is saved.")
-            field("Project name","e.g. Garden app",$input.title)
+            field(suggested == nil ? "Project name" : "Project name · from folder",suggested ?? "Use the folder name or type your own",$input.title)
             VStack(alignment:.leading,spacing:6) {
-                field("Folder path","Paste the full path here",$input.folder).focused($pathFocus)
+                field("Folder path","Paste the full path here",$input.folder)
                 Text("In Finder, select a local or downloaded cloud project folder. Press ⌥⌘C to copy its path, then paste it here.")
                     .font(.system(size:12.1)).foregroundStyle(Color.sub).lineSpacing(2).fixedSize(horizontal:false,vertical:true)
             }
@@ -22,6 +33,11 @@ struct AddProjectSheet: View {
                 .font(.system(size:12.3)).foregroundStyle(warning == nil ? Color.sub : Color.warn)
                 .fixedSize(horizontal:false,vertical:true).frame(minHeight:32,alignment:.leading)
             HStack {
+                if original == nil {
+                    ActionButton(title:"Add several…",icon:"square.stack",compact:true) {
+                        input.severalFolders = true
+                    }.accessibilityIdentifier("project.multiple")
+                }
                 Spacer()
                 ActionButton(title:"Cancel") { studio.sheet = nil }.keyboardShortcut(.cancelAction)
                 ActionButton(title:"Review shortcut",primary:true) { review() }.keyboardShortcut(.defaultAction)
@@ -41,7 +57,7 @@ struct AddProjectSheet: View {
     }
     private func review() {
         do {
-            let item = try ProjectLink(label:input.title,folder:input.folder.isEmpty ? nil : input.folder,thread:ProjectLink.parseChat(input.chat))
+            let item = try ProjectLink(label:suggested ?? input.title,folder:input.folder.isEmpty ? nil : input.folder,thread:ProjectLink.parseChat(input.chat))
             guard item != original else { warning = "Change the name, folder or chat before reviewing."; return }
             let snapshot = studio.launch.snapshot
             let plan:ShortcutChangeSet
@@ -136,9 +152,7 @@ struct ListReviewSheet: View {
             plan.isEdit ? "Update this shortcut?" : adding ? "Save this shortcut?" : "Remove this shortcut?"
         let button = plan.isUndo ? "Restore list" : plan.isReorder ? "Move to top" :
             plan.isEdit ? "Save changes" : adding ? "Save shortcut" : "Remove shortcut"
-        let losesDraft = plan.removals.contains { old in
-            !studio.launch.details(for:old).isEmpty && !plan.additions.contains(where:{ $0.folder == old.folder && $0.thread == old.thread })
-        }
+        let losesDraft = studio.launch.willClearDrafts(plan)
         VStack(alignment:.leading,spacing:16) {
             SheetTitle(symbol:plan.isUndo ? "arrow.uturn.backward" : "folder",title:heading,
                        detail:"This changes your private shortcut list on this Mac. Your actual project and chat stay where they are.")
@@ -162,7 +176,7 @@ struct ListReviewSheet: View {
                 }.padding(16)
             }.frame(height:plan.isEdit ? 222 : 160).background(Color.surface,in:RoundedRectangle(cornerRadius:10))
             Notice(title:"\(plan.before.entries.count) before · \(plan.after.count) after",
-                   text:losesDraft ? "Removing a shortcut or changing its destination clears its unsaved draft. Undo restores only the shortcut." : "You can undo the last 50 changes. AgentHub never scans the project or sends this list to a server.",symbol:losesDraft ? "exclamationmark.triangle" : "lock",warning:losesDraft)
+                   text:losesDraft ? "This clears unsaved drafts for affected shortcuts across all accounts. Undo restores the shortcuts only." : "You can undo the last 50 changes. AgentHub never scans the project or sends this list to a server.",symbol:losesDraft ? "exclamationmark.triangle" : "lock",warning:losesDraft)
             HStack {
                 Spacer()
                 ActionButton(title:"Cancel") { studio.sheet=nil }.keyboardShortcut(.cancelAction)

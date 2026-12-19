@@ -120,7 +120,7 @@ struct AboutSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Mark(side: 48)
-                SectionHeader(title: "AgentHub Preview", detail: "Version 0.5 · Karim Eldamaty")
+                SectionHeader(title: "AgentHub Preview", detail: "Version \(Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "Preview") · Karim Eldamaty")
             }
             Card {
                 row("folder", "Local shortcuts", "Project shortcuts, account labels and their undo history stay in this Mac’s sandbox. Credentials go in Keychain.")

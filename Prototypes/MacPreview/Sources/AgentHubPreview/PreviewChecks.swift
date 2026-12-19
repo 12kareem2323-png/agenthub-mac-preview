@@ -38,6 +38,17 @@ import MobileUI
     }
     func run() async {
         studio.launch.loading = false
+        if !CommandLine.arguments.contains("--device-lock") {
+            studio.gate.fixtureResult(true)
+            if CommandLine.arguments.contains("--account-clicks") {
+                guard let delegate = NSApp.delegate as? PreviewDelegate else { require(false,"App delegate exists"); return }
+                let original = window.contentView
+                delegate.applicationDidBecomeActive(Notification(name:NSApplication.didBecomeActiveNotification))
+                delegate.applicationWillResignActive(Notification(name:NSApplication.willResignActiveNotification))
+                require(!delegate.testOpen && studio.gate.phase == .open && original === window.contentView,
+                        "Activation alone cannot replace a layout fixture with an authenticated workspace")
+            }
+        }
         if CommandLine.arguments.contains("--local-lab") {
             await localChecks()
             return
@@ -153,6 +164,10 @@ import MobileUI
         }
         if CommandLine.arguments.contains("--account-tour") {
             await accountTour()
+            return
+        }
+        if CommandLine.arguments.contains("--folder-batch") {
+            await folderChecks()
             return
         }
         if CommandLine.arguments.contains("--launcher") {

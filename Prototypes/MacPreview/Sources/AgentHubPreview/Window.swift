@@ -49,7 +49,7 @@ struct HubView: View {
                 case .accounts: AccountPanel(studio:studio,input:studio.editing)
                 case .handoff(let ticket): HandoffPanel(studio:studio,ticket:ticket)
                 case .credits: CreditsPanel(studio:studio)
-                case .addShortcut: AddProjectSheet(studio:studio,input:studio.editing)
+                case .addShortcut, .addFolders: AddProjectSheet(studio:studio,input:studio.editing)
                 case .editShortcut(let item): AddProjectSheet(studio:studio,input:studio.editing,original:item)
                 case .importList: ProjectImportSheet(studio:studio,input:studio.editing)
                 case .listReview(let plan): ListReviewSheet(studio:studio,plan:plan)

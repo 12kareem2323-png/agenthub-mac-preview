@@ -32,6 +32,18 @@ struct RemoteScreen: View {
                 }
                 TimerCard(timer:studio.launch.timer)
                 Notice(title:"Before you go",text:"Leave your Mac awake, online, signed in and plugged in. Keep the lid open or use a supported external display setup. The timer won’t wake a sleeping Mac. Manage or revoke paired devices in ChatGPT.",symbol:"power")
+                Card {
+                    HStack(alignment:.top,spacing:15) {
+                        Glyph(name:"square.and.pencil",tone:"jade",side:38)
+                        VStack(alignment:.leading,spacing:6) {
+                            Text(tablet ? "Write a request on iPad" : "Write a request on iPhone")
+                                .font(.system(size:15,weight:.semibold))
+                            Text("In the AgentHub companion, tap Compose. Write your question, review the full text and choose Copy request. Paste it into the right ChatGPT project on that device. This works without pairing and doesn’t connect to files on your Mac.")
+                                .font(.system(size:13.4)).lineSpacing(2).foregroundStyle(Color.sub)
+                                .fixedSize(horizontal:false,vertical:true)
+                        }
+                    }.padding(18).frame(maxWidth:.infinity,alignment:.leading)
+                }
                 Text("ChatGPT handles live project access and may process prompts and file content under your account settings. Signing in to AgentHub doesn’t pair your devices. Team inbox uses sample requests.")
                     .font(.system(size:12.6)).lineSpacing(2).foregroundStyle(Color.sub).fixedSize(horizontal:false,vertical:true)
             }.padding(25).frame(maxWidth:870).frame(maxWidth:.infinity)

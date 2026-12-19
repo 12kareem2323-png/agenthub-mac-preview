@@ -66,9 +66,20 @@ extension PreviewChecks {
             let other = try manager.book.changing(.select(rows[0].id,items[0]))
             let switched = await manager.apply(try .init(before:manager.snapshot,after:other),launch:launch)
             require(switched && launch.currentProfile == rows[0].id && launch.details(for:items[0]).isEmpty && launch.task == .ask,"Isolate drafts on the same project")
+            let removing = try ShortcutChangeSet(before:launch.snapshot,after:Array(items.dropFirst()))
+            require(launch.willClearDrafts(removing),"Warn about drafts under other accounts without revealing names or text")
+            let alias = try ProjectLink(label:"Savings",folder:items[0].folder,thread:items[0].thread)
+            let rename = try ShortcutChangeSet.edit(items[0],to:alias,in:launch.snapshot)
+            require(!launch.willClearDrafts(rename),"A label-only edit preserves all project drafts")
             launch.updateDetails("Separate personal note",for:items[0])
             let restored = await manager.apply(try .init(before:manager.snapshot,after:initial,undo:true),launch:launch)
             require(restored && launch.currentProfile == rows[1].id && launch.details(for:items[0]).hasPrefix("How can") && launch.task == .suggest,"Undo an account choice restores the correct draft")
+            launch.filter = "wallet engin"
+            require(launch.visible == [items[0]],"Cross-match a project name and an active account term")
+            manager.hidden = true
+            require(launch.visible.isEmpty,"Hidden account names cannot be inferred through search")
+            manager.hidden = false
+            launch.resetFilters()
             launch.draftsOnly = true
             require(launch.visible.count == 1,"Filter active-account drafts")
             launch.draftsOnly = false

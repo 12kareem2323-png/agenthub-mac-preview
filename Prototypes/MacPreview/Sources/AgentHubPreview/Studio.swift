@@ -34,7 +34,7 @@ enum Area: String, CaseIterable, Identifiable {
 
 enum Dialog: Identifiable {
     case localAI, companion, accounts, handoff(DesktopRequest), credits
-    case addShortcut, editShortcut(ProjectLink), importList, listReview(ShortcutChangeSet)
+    case addShortcut, addFolders, editShortcut(ProjectLink), importList, listReview(ShortcutChangeSet)
     case review(Proposal), edit(Server), config(Server), commands, about, reset, guide, profiles, discard(String)
     var id: String {
         switch self {
@@ -44,6 +44,7 @@ enum Dialog: Identifiable {
         case .handoff(let ticket): ticket.id.uuidString
         case .credits: "credits"
         case .addShortcut: "addProject"
+        case .addFolders: "addFolders"
         case .editShortcut: "editProject"
         case .importList: "reviewImport"
         case .listReview: "changeShortcuts"
@@ -218,7 +219,8 @@ final class Studio {
     }
     func preserveEditingForLock() {
         switch sheet {
-        case .addShortcut, .editShortcut, .accounts, .importList:
+        case .addShortcut, .addFolders, .editShortcut, .accounts, .importList:
+            guard !launch.busy else { suspendedForm = nil; return }
             if let sheet { suspendedForm = (sheet,editing) }
         default: suspendedForm = nil
         }
