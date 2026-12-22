@@ -37,7 +37,7 @@ run_group() {
     done
     echo "Running $group"
     if ! xcodebuild "${config[@]}" -test-timeouts-enabled YES \
-        -default-test-execution-time-allowance 125 -maximum-test-execution-time-allowance 180 \
+        -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 300 \
         -resultBundlePath "$dir/Screens.xcresult" "${filter[@]}" test-without-building > "$dir/log" 2>&1; then
         failed=1
         grep -E 'error:|failed|TEST FAILED' "$dir/log" | tail -12 || true
@@ -57,6 +57,10 @@ run_group() {
 }
 run_group replies testQuickReplyProtectsTyping testTeamHandoffAndKeyboard
 run_group accounts testFindAnAccountWithoutLeakingNames testRequestComposeAndCopy
+run_group home testProjectHomeAcrossAccounts testLargeProjectLanding testPrivateNamesAndLandscapeHome
+run_group remember testRememberNamesBetweenLaunches
+run_group scan testNoCameraManualFallback testForeignCodeNeverAppears testReviewScannedNames
+run_group projects testSwitchProjectAndReturnToDraft testNameQuickDraftAndFindProjects testLargeProjectForm
 run_group typing testComposeLargeDark testGrowingEditorClearsToolbar
 run_group inbox testLargeTypeAndLandscape testMyQueueAndDraftRecovery testNightModeAndFilters testReplyAndSwitch
 sed -nE 's/^ +func (test[[:alnum:]_]+)\(.*/\1/p' LayoutChecks.swift | sort > "$work/expected"

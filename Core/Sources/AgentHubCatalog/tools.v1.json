@@ -1,0 +1,730 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0-draft.1",
+  "mode": "review-only",
+  "tools": [
+    {
+      "id": "codex",
+      "displayName": "OpenAI Codex",
+      "surfaces": [
+        "ChatGPT desktop on Mac",
+        "Codex CLI",
+        "IDE extension"
+      ],
+      "lastVerified": "2026-12-18",
+      "sources": {
+        "rules": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+        "layers": "https://learn.chatgpt.com/docs/config-file/config-basic",
+        "mcp": "https://learn.chatgpt.com/docs/extend/mcp",
+        "keys": "https://learn.chatgpt.com/docs/config-file/config-reference",
+        "root": "https://learn.chatgpt.com/docs/config-file/environment-variables"
+      },
+      "instructions": [
+        {
+          "scope": "home",
+          "patterns": [
+            ".codex/AGENTS.override.md",
+            ".codex/AGENTS.md"
+          ],
+          "evidence": [
+            "rules",
+            "root"
+          ],
+          "access": "candidate",
+          "detail": "Personal Codex instructions. The first non-empty match in the selected Codex home wins."
+        },
+        {
+          "scope": "project",
+          "patterns": [
+            "AGENTS.override.md",
+            "AGENTS.md"
+          ],
+          "evidence": [
+            "rules"
+          ],
+          "access": "candidate",
+          "detail": "Local Codex instructions. Check each directory from the project root to the working directory. Configured fallback names can follow these files."
+        }
+      ],
+      "servers": [
+        {
+          "scope": "home",
+          "path": ".codex/config.toml",
+          "format": "toml",
+          "serverPath": [
+            "mcp_servers"
+          ],
+          "evidence": [
+            "mcp",
+            "keys",
+            "root"
+          ],
+          "access": "candidate",
+          "detail": "Personal MCP servers shared by local Codex clients. Preserve unrelated tables and environment references."
+        },
+        {
+          "scope": "project",
+          "path": ".codex/config.toml",
+          "format": "toml",
+          "serverPath": [
+            "mcp_servers"
+          ],
+          "evidence": [
+            "layers",
+            "mcp"
+          ],
+          "access": "candidate",
+          "detail": "MCP settings for trusted projects. A nested configuration can override a parent."
+        }
+      ],
+      "switching": {
+        "method": "boolean",
+        "evidence": [
+          "mcp",
+          "keys"
+        ],
+        "detail": "Set enabled to false. On restore recover the original value or absence. A setting alone cannot prove a running connection.",
+        "field": "enabled",
+        "off": false
+      },
+      "configLocation": {
+        "kind": "environment",
+        "evidence": [
+          "root"
+        ],
+        "detail": "Existing base directory, normally ~/.codex. The CLI, IDE and app-server use this variable. Never assume a running Mac app inherited it or inspect the other state inside it.",
+        "name": "CODEX_HOME"
+      },
+      "qualifier": "Identify one file shared across clients. Local MCP settings say nothing about connectors available in hosted sessions."
+    },
+    {
+      "id": "claude-code",
+      "displayName": "Claude Code",
+      "surfaces": [
+        "Claude Code local sessions"
+      ],
+      "lastVerified": "2026-12-18",
+      "sources": {
+        "rules": "https://code.claude.com/docs/en/memory",
+        "mcp": "https://code.claude.com/docs/en/mcp",
+        "state": "https://code.claude.com/docs/en/settings",
+        "root": "https://code.claude.com/docs/en/env-vars"
+      },
+      "instructions": [
+        {
+          "scope": "home",
+          "patterns": [
+            ".claude/CLAUDE.md",
+            ".claude/rules/**/*.md"
+          ],
+          "evidence": [
+            "rules",
+            "root"
+          ],
+          "access": "candidate",
+          "detail": "Personal Claude Code instructions and recursive rule files."
+        },
+        {
+          "scope": "project",
+          "patterns": [
+            "CLAUDE.md",
+            ".claude/CLAUDE.md",
+            "CLAUDE.local.md",
+            ".claude/rules/**/*.md"
+          ],
+          "evidence": [
+            "rules"
+          ],
+          "access": "candidate",
+          "detail": "Project rules, including personal overrides. Nested or path-scoped rules may load on demand."
+        },
+        {
+          "scope": "project",
+          "patterns": [
+            "AGENTS.md",
+            ".claude/AGENTS.md"
+          ],
+          "evidence": [
+            "rules"
+          ],
+          "access": "inspect",
+          "detail": "Conditional fallback since 2.1.277. Project instructions settings and nearby Claude files can change whether it loads."
+        }
+      ],
+      "servers": [
+        {
+          "scope": "project",
+          "path": ".mcp.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "mcp"
+          ],
+          "access": "candidate",
+          "detail": "Shared MCP definitions. Remote entries need the documented transport type. Preserve environment substitution without expanding it."
+        },
+        {
+          "scope": "home",
+          "path": ".claude.json",
+          "format": "json",
+          "serverPath": null,
+          "evidence": [
+            "mcp",
+            "state"
+          ],
+          "access": "presence",
+          "detail": "User and per-project state share a file with account and trust data. Report its presence only. The documented local path is projects, project path, mcpServers. Do not read the file to discover accounts or project paths."
+        }
+      ],
+      "switching": {
+        "method": "vendor-list",
+        "evidence": [
+          "mcp",
+          "state"
+        ],
+        "detail": "Claude Code stores ordinary opt-outs per project in disabledMcpServers in ~/.claude.json. Built-ins that default off use enabledMcpServers. Project approval lists have different names and meaning. Direct the user to /mcp.",
+        "field": "disabledMcpServers"
+      },
+      "configLocation": {
+        "kind": "environment",
+        "evidence": [
+          "root",
+          "rules"
+        ],
+        "detail": "Select an existing configuration directory externally. Project and local settings cannot set this variable. Never switch logins or infer the location of credentials.",
+        "name": "CLAUDE_CONFIG_DIR"
+      },
+      "qualifier": "A project server can be shadowed by a local definition. Account state and trust records remain outside AgentHub."
+    },
+    {
+      "id": "claude-desktop",
+      "displayName": "Claude Desktop",
+      "surfaces": [
+        "Claude Desktop on macOS, manual local servers"
+      ],
+      "lastVerified": "2026-12-18",
+      "sources": {
+        "local": "https://modelcontextprotocol.io/docs/2026-07-28/develop/connect-local-servers",
+        "connectors": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+        "extensions": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop"
+      },
+      "instructions": [],
+      "servers": [
+        {
+          "scope": "home",
+          "path": "Library/Application Support/Claude/claude_desktop_config.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "local",
+            "connectors"
+          ],
+          "access": "candidate",
+          "detail": "Manually configured local MCP servers only. Preserve every other setting, including unknown ones."
+        }
+      ],
+      "switching": {
+        "method": "sidecar-proposal",
+        "evidence": [
+          "local",
+          "extensions",
+          "connectors"
+        ],
+        "detail": "No writable disable field confirmed for manual entries. Consider reversible removal only after secure local storage, collision checks and explicit review. Leave extensions and account connectors to Claude."
+      },
+      "configLocation": {
+        "kind": "unconfirmed",
+        "evidence": [
+          "local",
+          "extensions"
+        ],
+        "detail": "No supported whole-directory override established for Desktop."
+      },
+      "qualifier": "No standalone Desktop instruction file inferred from Claude Code. Installed extensions and hosted connectors have different owners."
+    },
+    {
+      "id": "gemini-cli",
+      "displayName": "Gemini CLI",
+      "surfaces": [
+        "Local Gemini CLI"
+      ],
+      "lastVerified": "2026-12-18",
+      "sources": {
+        "rules": "https://geminicli.com/docs/cli/gemini-md/",
+        "settings": "https://geminicli.com/docs/reference/configuration/",
+        "mcp": "https://geminicli.com/docs/tools/mcp-server/",
+        "comments": "https://github.com/google-gemini/gemini-cli/blob/v0.74.0/packages/cli/src/config/settings.ts#L1770-L1785",
+        "switches": "https://github.com/google-gemini/gemini-cli/blob/v0.74.0/packages/cli/src/config/mcp/mcpServerEnablement.ts",
+        "tests": "https://github.com/google-gemini/gemini-cli/blob/v0.74.0/packages/cli/src/config/mcp/mcpServerEnablement.test.ts",
+        "product": "https://geminicli.com/",
+        "access": "https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals"
+      },
+      "instructions": [
+        {
+          "scope": "home",
+          "patterns": [
+            ".gemini/GEMINI.md"
+          ],
+          "evidence": [
+            "rules"
+          ],
+          "access": "candidate",
+          "detail": "Personal Gemini context. Antigravity can also consume it."
+        },
+        {
+          "scope": "project",
+          "patterns": [
+            "GEMINI.md"
+          ],
+          "evidence": [
+            "rules"
+          ],
+          "access": "candidate",
+          "detail": "Default workspace context, including on-demand ancestor lookups. context.fileName can change the names."
+        }
+      ],
+      "servers": [
+        {
+          "scope": "home",
+          "path": ".gemini/settings.json",
+          "format": "jsonc",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "settings",
+            "mcp",
+            "comments"
+          ],
+          "access": "candidate",
+          "detail": "User settings. In v0.74.0 comments are stripped before strict JSON parsing. Preserve comments and reject trailing commas."
+        },
+        {
+          "scope": "project",
+          "path": ".gemini/settings.json",
+          "format": "jsonc",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "settings",
+            "mcp",
+            "comments"
+          ],
+          "access": "candidate",
+          "detail": "Workspace settings. httpUrl means streaming HTTP and url selects SSE. Keep mcp policy separate from the definitions."
+        }
+      ],
+      "switching": {
+        "method": "native-file",
+        "evidence": [
+          "mcp",
+          "switches",
+          "tests"
+        ],
+        "detail": "v0.74.0 only. The native file maps trimmed lowercase server IDs to state. Enabling removes the ID. Check collisions across projects. Refuse unknown shapes or versions. Session and policy can still restrict use.",
+        "field": "enabled",
+        "off": false,
+        "homeFile": ".gemini/mcp-server-enablement.json",
+        "format": "json",
+        "keyRule": "lowercase-trim",
+        "restore": "remove-id"
+      },
+      "configLocation": {
+        "kind": "environment",
+        "evidence": [
+          "settings"
+        ],
+        "detail": "This is the parent directory of .gemini. Selecting .gemini itself as the variable value would add an extra directory.",
+        "name": "GEMINI_CLI_HOME"
+      },
+      "qualifier": "Retain existing workspaces during Google's transition to Antigravity. Check the actual version and account type. Do not migrate or sign in."
+    },
+    {
+      "id": "antigravity",
+      "displayName": "Google Antigravity",
+      "surfaces": [
+        "Antigravity App",
+        "Antigravity CLI",
+        "Antigravity IDE for documented MCP settings"
+      ],
+      "lastVerified": "2026-12-18",
+      "sources": {
+        "rules": "https://antigravity.google/docs/rules/",
+        "discovery": "https://antigravity.google/docs/customization-discovery/",
+        "mcp": "https://antigravity.google/docs/mcp/"
+      },
+      "instructions": [
+        {
+          "scope": "home",
+          "patterns": [
+            ".gemini/AGENTS.md",
+            ".gemini/GEMINI.md",
+            ".gemini/config/AGENTS.md",
+            ".gemini/config/GEMINI.md",
+            ".gemini/config/rules/*.md"
+          ],
+          "evidence": [
+            "rules",
+            "discovery"
+          ],
+          "access": "candidate",
+          "detail": "Personal standalone and modular rules. Modular rules need valid trigger metadata."
+        },
+        {
+          "scope": "project",
+          "patterns": [
+            "AGENTS.md",
+            "GEMINI.md",
+            ".agents/AGENTS.md",
+            ".agents/GEMINI.md",
+            ".agents/rules/*.md"
+          ],
+          "evidence": [
+            "rules",
+            "discovery"
+          ],
+          "access": "candidate",
+          "detail": "Workspace up to repository root. Modular rules are flat by default and need a trigger. Do not follow imports automatically."
+        },
+        {
+          "scope": "project",
+          "patterns": [
+            ".agent/rules/*.md"
+          ],
+          "evidence": [
+            "rules"
+          ],
+          "access": "inspect",
+          "detail": "Legacy singular directory. Offer inspection without migrating it."
+        }
+      ],
+      "servers": [
+        {
+          "scope": "home",
+          "path": ".gemini/config/mcp_config.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "mcp"
+          ],
+          "access": "candidate",
+          "detail": "Personal Antigravity servers. The remote URL uses serverUrl or url."
+        },
+        {
+          "scope": "project",
+          "path": ".agents/mcp_config.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "mcp"
+          ],
+          "access": "candidate",
+          "detail": "Workspace servers can remain blocked by trust settings."
+        }
+      ],
+      "switching": {
+        "method": "boolean",
+        "evidence": [
+          "mcp"
+        ],
+        "detail": "Set disabled to true to suspend this server. Preserve disabledTools independently.",
+        "field": "disabled",
+        "off": true
+      },
+      "configLocation": {
+        "kind": "unconfirmed",
+        "evidence": [
+          "discovery",
+          "mcp"
+        ],
+        "detail": "No general configuration-root override confirmed across these surfaces."
+      },
+      "qualifier": "The SDK does not automatically load these files. Discovery indicates a possible consumer, never a guaranteed effective setting."
+    },
+    {
+      "id": "cursor",
+      "displayName": "Cursor / Grok Build",
+      "surfaces": [
+        "Agents Window, local projects"
+      ],
+      "lastVerified": "2026-12-18",
+      "sources": {
+        "name": "https://forum.cursor.com/t/cursor-is-now-grok-build/179623",
+        "rules": "https://docs.grok.com/build/agents-window/rules",
+        "legacy": "https://docs.grok.com/build/agents-window/help/customization/rules",
+        "mcp": "https://docs.grok.com/build/agents-window/mcp"
+      },
+      "instructions": [
+        {
+          "scope": "project",
+          "patterns": [
+            ".cursor/rules/**/*.mdc"
+          ],
+          "evidence": [
+            "rules",
+            "legacy"
+          ],
+          "access": "candidate",
+          "detail": "Project rules with optional description, globs and alwaysApply metadata. Include direct and nested files."
+        },
+        {
+          "scope": "project",
+          "patterns": [
+            "AGENTS.md"
+          ],
+          "evidence": [
+            "rules"
+          ],
+          "access": "candidate",
+          "detail": "Plain Markdown instructions at the project root or in a subdirectory."
+        },
+        {
+          "scope": "project",
+          "patterns": [
+            ".cursorrules"
+          ],
+          "evidence": [
+            "legacy"
+          ],
+          "access": "inspect",
+          "detail": "Legacy project-root rules. Compare before offering a migration."
+        },
+        {
+          "scope": "home",
+          "patterns": [
+            ".cursor/rules"
+          ],
+          "evidence": [
+            "legacy"
+          ],
+          "access": "presence",
+          "detail": "Machine-local user rule directory. Detect the directory only. Account rules sync separately."
+        }
+      ],
+      "servers": [
+        {
+          "scope": "home",
+          "path": ".cursor/mcp.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "mcp"
+          ],
+          "access": "candidate",
+          "detail": "Personal servers for the local client."
+        },
+        {
+          "scope": "project",
+          "path": ".cursor/mcp.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "mcp"
+          ],
+          "access": "candidate",
+          "detail": "Project servers. Other surfaces can also import these definitions."
+        }
+      ],
+      "switching": {
+        "method": "vendor-ui",
+        "evidence": [
+          "mcp"
+        ],
+        "detail": "Use Customize for the native switch. No documented file flag established, so do not remove the server or invent a disabled key."
+      },
+      "configLocation": {
+        "kind": "unconfirmed",
+        "evidence": [
+          "legacy",
+          "mcp"
+        ],
+        "detail": "Account preferences and local files differ. No general root override verified for this window."
+      },
+      "qualifier": "Do not infer the Terminal UI or hosted agent configuration from this entry."
+    },
+    {
+      "id": "windsurf",
+      "displayName": "Windsurf",
+      "surfaces": [
+        "Legacy files imported by Devin"
+      ],
+      "lastVerified": "2026-12-18",
+      "sources": {
+        "imports": "https://docs.devin.ai/cli/reference/configuration/read-config-from",
+        "rules": "https://docs.devin.ai/desktop/devin-local/customizations",
+        "example": "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-windsurf.md"
+      },
+      "instructions": [
+        {
+          "scope": "project",
+          "patterns": [
+            ".windsurfrules",
+            ".windsurf/rules/*.md",
+            ".windsurf/global_rules.md"
+          ],
+          "evidence": [
+            "imports",
+            "rules"
+          ],
+          "access": "inspect",
+          "detail": "Legacy rules that may be imported by the current client. Check which imports are enabled."
+        }
+      ],
+      "servers": [
+        {
+          "scope": "home",
+          "path": ".codeium/windsurf/mcp_config.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "imports",
+            "example"
+          ],
+          "access": "inspect",
+          "detail": "Legacy stable channel only. Devin documents the path and GitHub documents the integration shape. Original host write semantics remain unverified."
+        }
+      ],
+      "switching": {
+        "method": "unknown",
+        "evidence": [
+          "imports",
+          "example"
+        ],
+        "detail": "No verified file switch for this legacy surface. No removal or migration."
+      },
+      "configLocation": {
+        "kind": "unconfirmed",
+        "evidence": [
+          "imports"
+        ],
+        "detail": "Stable, Next and Insiders directories differ. No separate account boundary established."
+      },
+      "qualifier": "Legacy recognition only. Current Devin settings are a distinct entry."
+    },
+    {
+      "id": "devin-local",
+      "displayName": "Devin Local",
+      "surfaces": [
+        "Devin Desktop local work",
+        "Devin CLI"
+      ],
+      "lastVerified": "2026-12-18",
+      "sources": {
+        "desktop": "https://docs.devin.ai/desktop/devin-local/customizations",
+        "rules": "https://docs.devin.ai/cli/extensibility/rules",
+        "imports": "https://docs.devin.ai/cli/reference/configuration/read-config-from",
+        "mcp": "https://docs.devin.ai/cli/extensibility/mcp/configuration",
+        "flags": "https://docs.devin.ai/cli/reference/commands"
+      },
+      "instructions": [
+        {
+          "scope": "home",
+          "patterns": [
+            ".config/devin/AGENTS.md",
+            ".devin/global_rules.md",
+            ".devin/rules/*.md"
+          ],
+          "evidence": [
+            "rules",
+            "desktop"
+          ],
+          "access": "inspect",
+          "detail": "User instructions and modular rules. Keep the config and rule directories distinct."
+        },
+        {
+          "scope": "project",
+          "patterns": [
+            "AGENTS.md",
+            "AGENTS.local.md",
+            "AGENT.md",
+            ".devin/global_rules.md",
+            ".devin/rules/*.md"
+          ],
+          "evidence": [
+            "rules",
+            "desktop"
+          ],
+          "access": "inspect",
+          "detail": "Project rules with possible legacy imports. Keep personal instructions separate."
+        }
+      ],
+      "servers": [
+        {
+          "scope": "home",
+          "path": ".config/devin/mcp_config.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "mcp",
+            "desktop"
+          ],
+          "access": "inspect",
+          "detail": "User definitions in v3000.3 and later."
+        },
+        {
+          "scope": "project",
+          "path": ".devin/mcp_config.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "mcp",
+            "desktop"
+          ],
+          "access": "inspect",
+          "detail": "Shared project definitions in v3000.3 and later."
+        },
+        {
+          "scope": "project",
+          "path": ".devin/mcp_config.local.json",
+          "format": "json",
+          "serverPath": [
+            "mcpServers"
+          ],
+          "evidence": [
+            "mcp",
+            "desktop"
+          ],
+          "access": "inspect",
+          "detail": "Private project override in v3000.3 and later."
+        }
+      ],
+      "switching": {
+        "method": "boolean",
+        "evidence": [
+          "mcp"
+        ],
+        "detail": "The dedicated config supports disabled. This compatibility entry remains inspection only pending client tests.",
+        "field": "disabled",
+        "off": true
+      },
+      "configLocation": {
+        "kind": "file-flag",
+        "evidence": [
+          "flags"
+        ],
+        "detail": "This CLI flag names a configuration file. Do not infer a new home, credentials or a Desktop environment.",
+        "name": "--config"
+      },
+      "qualifier": "Separate compatibility entry for the successor. Earlier MCP settings may migrate when its host starts. AgentHub never starts that host."
+    }
+  ]
+}

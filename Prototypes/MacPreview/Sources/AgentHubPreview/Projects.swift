@@ -404,11 +404,25 @@ struct ProjectDetails: View {
                                 .background(Color.pickedSoft,in:RoundedRectangle(cornerRadius:12))
                         }.buttonStyle(.plain).help("Use this example in your draft").accessibilityIdentifier("composer.example")
                     }
-                    HStack(spacing:9) {
-                        Image(systemName:"iphone").foregroundStyle(Color.sea)
-                        Button("Continue on iPhone or iPad") { studio.navigate(.remote) }
-                            .buttonStyle(.plain).foregroundStyle(Color.sea).font(.system(size:13,weight:.medium))
-                        Spacer()
+                    HStack(spacing:12) {
+                        ViewThatFits(in:.horizontal) {
+                            HStack(spacing:14) {
+                                Button { studio.showNames() } label:{
+                                    Label("Names for iPhone or iPad",systemImage:"qrcode")
+                                }.disabled(!studio.canChooseNames)
+                                    .accessibilityIdentifier("composer.projectNames")
+                                    .help("Choose names to copy or scan. Only project names are included.")
+                                Button("Remote access") { studio.navigate(.remote) }
+                            }.fixedSize()
+                            Menu {
+                                Button("Choose project names…",systemImage:"qrcode") { studio.showNames() }
+                                    .disabled(!studio.canChooseNames)
+                                Button("Set up remote access",systemImage:"laptopcomputer") { studio.navigate(.remote) }
+                            } label:{
+                                Label("iPhone or iPad",systemImage:"iphone")
+                            }.menuStyle(.borderlessButton).fixedSize()
+                        }.buttonStyle(.plain).foregroundStyle(Color.sea).font(.system(size:13,weight:.medium))
+                        Spacer(minLength:0)
                         if !launch.details(for:item).isEmpty {
                             Button("Clear draft") { clearing = true }.buttonStyle(.plain).foregroundStyle(Color.sub)
                         }

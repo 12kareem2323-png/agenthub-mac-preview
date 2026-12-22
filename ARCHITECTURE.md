@@ -1,6 +1,6 @@
 # AgentHub architecture
 
-## Preview 0.5.1 · 19 December 2026
+## Preview 0.6.0 · 19 December 2026
 
 A project in this preview is a shortcut. AgentHub knows a name, a folder path or chat reference and a choice of account. The user drafts a request, checks the destination and opens it in the desktop client. The Mac app has no general filesystem writer, command executor or model server.
 
@@ -12,8 +12,8 @@ The [Swift package](Prototypes/MacPreview/Package.swift) builds two executables.
 AgentHubPreview (AppKit + SwiftUI)
   ├─ DemoModel            project rules, account choices, local saves and sample data
   ├─ ChatLogin            browser login, local return address, identity and Keychain
-  ├─ MobileUI             Apple unlock, sample inbox, replies and team reviews
-  │    └─ RequestCore     request checks and templates also used by DemoModel
+  ├─ MobileUI             unlock, mobile projects, name files, scanner and sample inbox
+  │    └─ RequestCore     portable name format, request checks and templates
   └─ LocalCompute         input, consent, model catalogue, storage and job policy
        ├─ DemoModel       text checks
        └─ CInference      hardware checks and optional static llama.cpp runtime
@@ -39,11 +39,27 @@ A plain build resolves no external Swift packages. An optional, revision-pinned 
 | Work after a cloud limit | Consent, memory and disk space can change while a model is being copied or run. | [LocalService](Prototypes/MacPreview/Sources/LocalCompute/NativeModel.swift) admits one job. The vault verifies bytes and checks disk reserve. The CPU worker checks cancellation and growth. Only a matching review can change the draft. | No model file or dependency is needed for the default build. [Compute tests](Prototypes/MacPreview/Tests/LocalComputeTests) cover refusal, transfer and memory limits. |
 | Try the web demo | Updating the page could send keyboard focus to an invisible target. Finishing a queue could loop back to saved work. | The demo restores focus to the relevant visible control, stops at the last answer and keeps Undo available. | [Browser checks](Showcase/check.cjs) include small screens, keyboard use, both motion settings and no external requests. |
 
-### Account and project boundaries in 0.5.1
+### A list of names between devices
+
+The Mac creates a [transfer](Prototypes/MacPreview/Sources/DemoModel/ProjectTransfer.swift) from display names and a workspace revision. Its selection holds row numbers. A review belongs to one visit and is invalid after a selection, workspace or lock change. A person can show a plain-text QR or copy a list. The code format is [versioned and bounded](Prototypes/MacPreview/Sources/RequestCore/ProjectNames.swift). It cannot represent a remote action. The 90-second timer hides the Mac view. It does not revoke a photo.
+
+On iOS, [ProjectScanner](Prototypes/MacPreview/Sources/MobileUI/ProjectScanner.swift) checks device availability, permission and the active app before starting the camera. A scan ticket binds one callback to its editor and revision. The decoded result enters the same manual review as typing. A scan cannot commit the list. The simulator sample input is compiled only into the separate UI test app.
+
+Each account has a [RequestBook](Prototypes/MacPreview/Sources/MobileUI/RequestProjects.swift). Slot zero holds an unnamed draft. Up to 32 other slots each have a title and independent text. An editor switch saves the draft into the book and retires the previous review. The account, slot, scan and review identifiers are temporary. Hidden-name search matches the display names only.
+
+### Remembering names
+
+[NameMemory](Prototypes/MacPreview/Sources/MobileUI/NameMemory.swift) runs on the main actor. Its state drives the switch and the save status. Opening starts after authentication. The user must confirm the first save. The controller coalesces pending edits and prevents save and removal from racing. A failure remains visible until retry or removal. A failed read blocks replacement.
+
+[NameFile](Prototypes/MacPreview/Sources/MobileUI/NameFile.swift) runs on its own actor. Instead of encoding the editor, it accepts a version and ordered account records containing just a name and project titles. It validates the shape and canonical bytes before writing and after opening. The encrypted file has a 512 KiB cap. A protected staging file is verified, compared with the previous state and renamed in place. An interrupted update leaves the last committed list authoritative. An interrupted first save can be removed explicitly. The app supports one iOS scene. This is not a multi-process synchronisation protocol.
+
+[DeviceNameKey](Prototypes/MacPreview/Sources/MobileUI/DeviceNameKey.swift) owns a separate, device-only secret. A successful read generates fresh IDs and empty drafts. Only a confirmed removal can forget an existing saved list. No user project, draft, selected label, token or keyboard state is backed up by this feature.
+
+### Account and project boundaries
 
 - [FolderBatch](Prototypes/MacPreview/Sources/DemoModel/FolderBatch.swift) parses a bounded string away from the UI thread. It produces suggestions and line numbers. The user’s final selection goes through the existing shortcut change set and history. The persistence format is unchanged.
 - [RequestCore](Prototypes/MacPreview/Sources/RequestCore/RequestCore.swift) imports Foundation. Its only inputs are strings and an intent. The Mac maps its typed errors to the existing preview errors. The website reads the templates at build time and checks the number and order of intents. The mobile target has no dependency on the Mac’s vault, network code or inference runtime.
-- [RequestPad](Prototypes/MacPreview/Sources/MobileUI/RequestPad.swift) holds a single editing session. The inbox stores only the draft under the account ID on dismissal. The review carries a unique ID. A lock or account switch invalidates both the visible session and any queued reopening from the tray. The normal app injects a writer gated by device state. The UI fixture injects a temporary pasteboard.
+- [RequestPad](Prototypes/MacPreview/Sources/MobileUI/RequestPad.swift) holds a single editing session. The matching book receives the draft when the editor changes or closes. The review carries a unique ID. A lock or account switch invalidates both the visible session and any queued reopening from the tray. The normal app injects a writer gated by device state. The UI fixture injects a temporary pasteboard.
 - [LocalWorkspace](Prototypes/MacPreview/Sources/AgentHubPreview/LocalWorkspace.swift) gives each model choice a fresh decision ID and session ID. It rechecks inventory and eligibility on confirmation. Cancellation and old UI events cannot act on the next choice. The service remains responsible for final storage, digest and runtime checks.
 
 ### Remaining boundaries
@@ -52,7 +68,7 @@ A plain build resolves no external Swift packages. An optional, revision-pinned 
 - The local engine is an optional native library within the Mac process. It unloads after each job. An OS-enforced memory ceiling and separate worker process would require different packaging and additional review.
 - Remote control, team identity, synchronisation and writes to project files are outside the current implementation. The companion cannot wake a sleeping Mac. The local timer can reduce idle sleep while the Mac is already awake.
 
-See [security review](Docs/SECURITY_REVIEW_051.md), [local AI](Docs/LOCAL_AI.md), [tests](TESTING.md) and [earlier decisions](Docs/DECISIONS.md).
+See [security review](Docs/SECURITY_REVIEW_06.md), [local AI](Docs/LOCAL_AI.md), [tests](TESTING.md) and [earlier decisions](Docs/DECISIONS.md).
 
 ## Earlier build 0.4
 

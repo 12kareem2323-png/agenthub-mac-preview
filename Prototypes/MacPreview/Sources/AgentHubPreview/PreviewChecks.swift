@@ -166,6 +166,10 @@ import MobileUI
             await accountTour()
             return
         }
+        if CommandLine.arguments.contains("--project-names") {
+            await projectNameChecks()
+            return
+        }
         if CommandLine.arguments.contains("--folder-batch") {
             await folderChecks()
             return

@@ -34,9 +34,9 @@
       <div class="ridge" aria-hidden="true"></div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow light"><span class="beacon"></span> Open source · Preview 0.5.1</p>
+          <p class="eyebrow light"><span class="beacon"></span> Open source · Preview 0.6.0</p>
           <h1 id="headline">One Mac.<br><em>Many projects.</em></h1>
-          <p class="intro">Keep each project’s folder, ChatGPT account label and draft together. Check your request before you take it to Codex.</p>
+          <p class="intro">Keep each project’s folder, account label and draft together. Take the names to your phone and check every request before sending it.</p>
           <div class="cta-line"><a class="button white" href="#demo">Try the demo <span data-icon="forward"></span></a><a class="hero-link" href="#build">Build the app <span data-icon="down"></span></a></div>
         </div>
       </div>
@@ -51,12 +51,13 @@
     <section class="demo wrap section" aria-labelledby="demoTitle">
       <div class="section-head">
         <div><p class="eyebrow">Interactive demo</p><h2 id="demoTitle">Try a day in AgentHub.</h2></div>
-        <p>Start with a draft, answer a team question or try a local summary. No sign-in or download. Reset or reload to clear your changes.</p>
+        <p>Write a Mac draft, take project names to your phone, try a team handoff or test a local summary. Reset or reload to clear your changes.</p>
       </div>
       <div class="tour-tabs" id="demo" role="group" aria-label="Choose a demo" tabindex="-1">
-        <button type="button" data-screen="draft" aria-pressed="true" aria-controls="stage"><span data-icon="folder"></span><span>Mac projects<small id="draftSummary">Preview a draft</small></span></button>
-        <button type="button" data-screen="team" aria-pressed="false" aria-controls="stage"><span data-icon="inbox"></span><span>Team inbox<small id="inboxSummary">1 for you</small></span></button>
-        <button type="button" data-screen="local" aria-pressed="false" aria-controls="stage"><span data-icon="cpu"></span><span>Local AI<small>Try a summary</small></span></button>
+        <button type="button" data-screen="draft" aria-pressed="true" aria-controls="stage"><span data-icon="folder"></span><span class="mode-name">Mac projects<small id="draftSummary">Preview a draft</small></span><span class="mode-short" aria-hidden="true">Mac</span></button>
+        <button id="phone-demo" type="button" data-screen="mobile" aria-pressed="false" aria-controls="stage"><span data-icon="phone"></span><span class="mode-short">Mobile</span><span class="mode-name">Phone &amp; iPad<small id="phoneSummary">Try a transfer</small></span></button>
+        <button type="button" data-screen="team" aria-pressed="false" aria-controls="stage"><span data-icon="inbox"></span><span class="mode-name">Team inbox<small id="inboxSummary">1 for you</small></span><span class="mode-short" aria-hidden="true">Inbox</span></button>
+        <button type="button" data-screen="local" aria-pressed="false" aria-controls="stage"><span data-icon="cpu"></span><span class="mode-name">Local AI<small>Try a summary</small></span><span class="mode-short" aria-hidden="true">Local AI</span></button>
       </div>
       <div class="workbench">
         <div class="work-header">
@@ -69,6 +70,20 @@
         <div id="stage"></div>
         <div id="feedback" role="status" aria-live="polite"></div>
       </div>
+      <dialog id="sampleTransfer" aria-labelledby="sampleTitle" aria-describedby="sampleHint">
+        <div class="code-head">
+          <h3 id="sampleTitle">Sample QR code</h3>
+          <button type="button" class="plain" id="closeCode" autofocus><span data-icon="x"></span>Close</button>
+        </div>
+        <div class="code-layout">
+          <img id="sampleImage" alt="Project names for the AgentHub app">
+          <div>
+            <p id="sampleLabels"></p>
+            <p id="sampleHint">Open AgentHub on your iPhone or iPad. Tap <strong>Add projects</strong>, then <strong>Scan from Mac</strong>. Check the names before adding them.</p>
+            <p class="code-note">Only these sample names are in the code. It can’t sign you in or pair devices.</p>
+          </div>
+        </div>
+      </dialog>
       <noscript><p>Enable JavaScript to try the sample workspace. The guide and source links work without it.</p></noscript>
       <p class="demo-note"><span data-icon="lock"></span>Use sample text only. Nothing is sent and this demo can’t access your files or accounts.</p>
     </section>
@@ -88,14 +103,15 @@
             <div class="screen-options" role="group" aria-label="Explore this device">
               <button type="button" data-shot="0" aria-pressed="true" aria-controls="screenshot captions">Workspace</button>
               <button type="button" data-shot="1" aria-pressed="false" aria-controls="screenshot captions">Add folders</button>
+              <button type="button" data-shot="2" aria-pressed="false" aria-controls="screenshot captions">Show code</button>
             </div>
             <button type="button" class="zoom" aria-label="Enlarge the selected screenshot"><img id="screenshot" src="{{MAC}}" alt="AgentHub on Mac with a practice draft in Wallet Studio"><span class="zoom-label"><span data-icon="zoom"></span>Enlarge</span></button>
           </div>
           <div id="captions" aria-live="polite" aria-atomic="true"></div>
         </div>
         <div class="cta-line tour-links">
-          <a class="button" href="https://12kareem2323-png.github.io/agenthub-mac-preview/Showcase/tour/"><span data-icon="play"></span>Watch the tour · 52s</a>
-          <a class="hero-link" href="https://12kareem2323-png.github.io/agenthub-mac-preview/Showcase/tour/GettingStarted.pdf">Six-page guide (PDF)<span data-icon="external"></span></a>
+          <a class="button" href="https://12kareem2323-png.github.io/agenthub-mac-preview/Showcase/tour/"><span data-icon="play"></span>Watch the tour · 60s</a>
+          <a class="hero-link" href="https://12kareem2323-png.github.io/agenthub-mac-preview/Showcase/tour/GettingStarted.pdf">Seven-page guide (PDF)<span data-icon="external"></span></a>
         </div>
         <dialog id="enlarged" aria-label="Expanded view of the app">
           <form method="dialog"><button class="button" aria-label="Close screenshot" autofocus><span data-icon="x"></span>Close</button></form>
@@ -116,7 +132,7 @@
         <div class="destinations">
           <article><span data-icon="cpu"></span><div><h3>Local writing help</h3><p>Opt in to a verified model. The optional llama.cpp engine processes the note in the app. It has no tools for changing files or approving requests.</p></div></article>
           <article><span data-icon="person"></span><div><h3>ChatGPT and Codex</h3><p>Optional OpenAI sign-in uses a browser, a callback on this Mac and Keychain storage. Check the active desktop account before you open a chat or paste your draft.</p></div></article>
-          <article><span data-icon="phone"></span><div><h3>iPhone and iPad</h3><p>Unlock with Apple’s prompt. Draft a request to paste into ChatGPT or try the practice queue. For live work away from home use <a href="https://learn.chatgpt.com/docs/remote-connections">ChatGPT remote connections</a> where available and keep the Mac online and awake.</p></div></article>
+          <article><span data-icon="phone"></span><div><h3>iPhone and iPad</h3><p>Unlock with Apple’s prompt. Scan project names or enter them yourself. Review a draft before you copy it into ChatGPT. For live work away from home use <a href="https://learn.chatgpt.com/docs/remote-connections">ChatGPT remote connections</a> where available and keep the Mac online and awake.</p></div></article>
         </div>
       </div>
       <details class="technical"><summary>When a Codex limit interrupts work</summary><div><p>Choose <strong>Local AI → Codex limit</strong> and bring a short, non-sensitive note. You decide when to use the fallback. AgentHub does not read your live quota.</p><p>The Mac checks installed RAM, memory pressure, available space, power and temperature. Download a model from the fixed registry or choose an existing file. AgentHub checks its size and SHA-256 digest before use. You can leave the model off and tidy spacing with ordinary rules.</p><p>Only one generation runs at a time. You see the result as a suggestion and can undo it. The model is released after the job. <a href="{{REPO}}/blob/main/Docs/LOCAL_AI.md">Read the model guide</a>.</p></div></details>
@@ -141,7 +157,7 @@
     </section>
     <section class="build" id="build" aria-labelledby="buildTitle">
       <div class="wrap section">
-        <div><p class="eyebrow light">Developer preview · 0.5.1</p><h2 id="buildTitle">Build it on your Mac.</h2>
+        <div><p class="eyebrow light">Developer preview · 0.6.0</p><h2 id="buildTitle">Build it on your Mac.</h2>
           <p>Start with the free source code. Use Xcode for the iPhone and iPad companion. The native model engine is an optional build, and model weights are separate.</p>
           <div class="cta-line"><a class="button white" href="{{REPO}}#build-and-verify">Build instructions <span data-icon="external"></span></a><a class="hero-link" href="{{REPO}}">Source on GitHub</a></div>
         </div>

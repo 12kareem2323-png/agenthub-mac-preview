@@ -47,6 +47,8 @@ private extension RequestIntent {
 struct RequestPadView:View {
     let model:CompanionModel
     let pad:RequestPad
+    let project:ProjectDraftRow
+    let showProjects:()->Void
     let write:(String)->Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var size
@@ -74,10 +76,7 @@ struct RequestPadView:View {
                         VStack(alignment:.leading,spacing:17) {
                             if pad.copied { success }
                             else {
-                                Label(model.title(pad.owner) + " · Local draft",systemImage:"person.crop.circle")
-                                    .font(.subheadline.weight(.semibold)).foregroundStyle(Color.hubAccent)
-                                    .fixedSize(horizontal:false,vertical:true)
-                                    .accessibilityIdentifier("compose.owner")
+                                destination
                                 if let review = pad.review {
                                     preview(review)
                                     // The clipboard action always follows the full text and
@@ -108,7 +107,45 @@ struct RequestPadView:View {
             .alert("Clear this request?",isPresented:$confirmClear) {
                 Button("Clear",role:.destructive) { pad.clear() }
                 Button("Keep writing",role:.cancel) {}
-            } message:{ Text("Only this local draft will be removed.") }
+            } message:{ Text("Only the request in this project will be cleared.") }
+    }
+
+    @ViewBuilder private var destination:some View {
+        if pad.review == nil {
+            Button {
+                typing = false
+                showProjects()
+            } label:{
+                HStack(spacing:11) {
+                    if size < .xxLarge {
+                        Image(systemName:project.isQuick ? "square.and.pencil" : "folder.fill").font(.title3)
+                            .foregroundStyle(Color.hubAccent).frame(minWidth:26).accessibilityHidden(true)
+                    }
+                    VStack(alignment:.leading,spacing:3) {
+                        Text(verbatim:project.title).font(.headline)
+                            .fixedSize(horizontal:false,vertical:true)
+                        Text(verbatim:model.title(pad.owner) + (size.isAccessibilitySize ? "" : " · On this device"))
+                            .font(.subheadline).foregroundStyle(Color.hubSecondary)
+                            .fixedSize(horizontal:false,vertical:true)
+                    }.multilineTextAlignment(.leading).accessibilityIdentifier("compose.owner")
+                    Spacer(minLength:0)
+                    if size < .xxLarge { Text("Projects").font(.subheadline.weight(.semibold)).foregroundStyle(Color.hubAccent) }
+                    Image(systemName:"chevron.up.chevron.down").font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.hubAccent)
+                }.padding(12).frame(maxWidth:.infinity,minHeight:54).contentShape(Rectangle())
+                    .background(Color.hubCard,in:RoundedRectangle(cornerRadius:15))
+            }.buttonStyle(.plain).accessibilityLabel("Switch projects")
+                .accessibilityValue(project.title + ", " + model.title(pad.owner))
+                .accessibilityIdentifier("compose.projects")
+        } else {
+            VStack(alignment:.leading,spacing:5) {
+                Label(project.title,systemImage:"folder").font(.headline)
+                    .fixedSize(horizontal:false,vertical:true).accessibilityIdentifier("compose.projectName")
+                Text(verbatim:model.title(pad.owner) + " · Names stay out of the copied text")
+                    .font(.subheadline).fixedSize(horizontal:false,vertical:true)
+                    .foregroundStyle(Color.hubSecondary).accessibilityIdentifier("compose.owner")
+            }.foregroundStyle(Color.hubAccent)
+        }
     }
 
     private var editor:some View {
@@ -148,7 +185,7 @@ struct RequestPadView:View {
                     Text("\(pad.draft.detail.count) / 1,000").font(.footnote.monospacedDigit()).foregroundStyle(Color.hubSecondary)
                 }
                 TextField("Your request",text:Binding(get:{ pad.draft.detail },set:{ pad.update($0) }),
-                          prompt:Text(pad.draft.intent.example).foregroundStyle(Color.hubSecondary),axis:.vertical)
+                          prompt:Text(size.isAccessibilitySize ? "Type here" : pad.draft.intent.example).foregroundStyle(Color.hubSecondary),axis:.vertical)
                     .lineLimit(3...6).textFieldStyle(.plain).focused($typing).autocorrectionDisabled()
                     .accessibilityLabel("Your request").accessibilityIdentifier("compose.input")
                     .padding(14).background(Color.hubCard,in:RoundedRectangle(cornerRadius:15))
@@ -188,7 +225,7 @@ struct RequestPadView:View {
             Text("Copied on this device").font(.title2.bold()).accessibilityIdentifier("compose.copied")
             Text("Open ChatGPT, check the account and project, then paste within two minutes. You decide when to send.")
                 .font(.body).fixedSize(horizontal:false,vertical:true)
-            Text("Your draft is still here.").font(.subheadline).foregroundStyle(Color.hubSecondary)
+            Text(verbatim:"Your draft stays in " + project.title + ".").font(.subheadline).foregroundStyle(Color.hubSecondary)
         }.multilineTextAlignment(.center).padding(24).frame(maxWidth:.infinity)
             .background(Color.hubCard,in:RoundedRectangle(cornerRadius:20))
     }

@@ -44,6 +44,7 @@ struct HubView: View {
         .sheet(item: $studio.sheet, onDismiss: { studio.sheetEnded() }) { dialog in
             Group {
                 switch dialog {
+                case .projectNames(let source): TransferSheet(studio:studio,source:source)
                 case .localAI: LocalPanel(studio:studio,model:studio.localAI)
                 case .companion: PhoneCompanionPanel(studio:studio)
                 case .accounts: AccountPanel(studio:studio,input:studio.editing)

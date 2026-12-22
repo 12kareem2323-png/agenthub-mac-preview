@@ -26,22 +26,22 @@ async function check() {
         await page.locator('a[href="Showcase/tour/index.html"]').click();
         await page.waitForURL(pathToFileURL(join(root,'Showcase','tour','index.html')).href);
         const film=page.locator('video');
-        await page.waitForFunction(()=>document.querySelector('video').duration===52);
+        await page.waitForFunction(()=>document.querySelector('video').duration===60);
         await film.evaluate(v=>{v.muted=true;v.querySelector('track').track.mode='showing';});
-        await page.waitForFunction(()=>document.querySelector('track').track.cues?.length===13);
+        await page.waitForFunction(()=>document.querySelector('track').track.cues?.length===15);
         await page.locator('#follow').click();
         await page.locator('button[data-start="16"]').click();
         await page.waitForFunction(()=>document.querySelector('video').currentTime>16.05);
         await film.evaluate(v=>v.pause());
         await page.waitForFunction(()=>document.getElementById('current-line').textContent.includes('Wallet Studio'));
-        assert.equal(await film.evaluate(v=>v.querySelector('track').track.cues?.length),13);
+        assert.equal(await film.evaluate(v=>v.querySelector('track').track.cues?.length),15);
         await page.locator('#follow').click();
         assert(await page.locator('#current-line').isHidden());
         await page.locator('nav a[href$="#demo"]').click();
         await page.waitForURL(home+'#demo');
         assert(await page.locator('#draftText').isVisible());
         assert.deepEqual(problems,[]);
-        console.log('PASS',engine,'offline file launch, local guide, video, 13 captions, chapter seek and return to demo');
+        console.log('PASS',engine,'offline file launch, local guide, video, 15 captions, chapter seek and return to demo');
     } finally { await browser.close(); }
 }
 check().catch(err=>{ console.error(err.message); process.exitCode=1; });

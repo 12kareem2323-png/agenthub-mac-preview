@@ -12,6 +12,7 @@
     <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>LSRequiresIPhoneOS</key><true/>
+    <key>NSCameraUsageDescription</key><string>Scan project names from AgentHub on your Mac when you tap Scan. Review the names before adding them. No images are saved or sent.</string>
     <key>NSFaceIDUsageDescription</key><string>Unlock your AgentHub inbox and keep private replies and project labels hidden until you return.</string>
     <key>UIApplicationSceneManifest</key><dict>
         <key>UIApplicationSupportsMultipleScenes</key><false/>

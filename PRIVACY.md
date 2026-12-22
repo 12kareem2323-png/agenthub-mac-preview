@@ -1,6 +1,6 @@
 # AgentHub privacy
 
-## Preview 0.5.1
+## Preview 0.6.0
 
 The Mac stores shortcut names, destinations and saved account choices inside its sandbox. These lists include undo history. Removing a shortcut from the current list can leave it in history. Your drafts, example replies and local writing suggestions stay in the running app. Quitting clears them. Switching accounts keeps each draft with its original project and label.
 
@@ -8,11 +8,21 @@ The optional browser sign-in stores a separate registration and credentials per 
 
 You can run **Tidy spacing** without a model. When you confirm a download, AgentHub requests the selected model from the Ollama registry. The registry can direct that request to its fixed Cloudflare storage address. Both services can see the model request and network information such as your IP address. AgentHub forwards no account details, cookies or project text. A file you choose instead is read for a verified copy, with no persistent file bookmark. The model stays in the sandbox until you remove it. A local task uses only the text shown to you and a short instruction. No project folder, account credentials or conversation history is uploaded by the local engine.
 
-On iPhone and iPad, **Compose** keeps one temporary request for each label. The review shows the full text, including a standard instruction. Only the copy button uses the device clipboard. The app asks iOS to [keep this copy local](https://developer.apple.com/documentation/uikit/uipasteboard/optionskey/localonly) and [expire it after two minutes](https://developer.apple.com/documentation/uikit/uipasteboard/optionskey/expirationdate). Copying replaces the previous item. Other apps may receive the text. Expiry cannot remove a copy that another app has already saved. The keyboard and any dictation service follow the device settings. Never enter a password, login code, private key or wallet recovery phrase.
+**Moving names.** On the Mac, select project names and check the list before showing a QR code or copying text. The code contains a format label and the selected names as readable text. The QR preview closes after 90 seconds or when you leave the app. A photo or copy of the code still works. Keep sensitive names out of it. Neither folders nor account data are part of the format. Clipboard copies on the Mac may be available to other apps and devices.
+
+**Browser samples.** The showcase has seven fixed QR images for the three example projects. Only the selected example titles and the format label are in the code. Showing one gives the browser no camera access. Choosing **Add to demo** changes the browser example only. A separate review in the installed companion adds names on that device.
+
+**Camera.** The iOS app only asks for camera access after **Scan from Mac**. It uses Apple's [live scanner](https://developer.apple.com/documentation/visionkit/scanning-data-with-the-camera) for QR codes. AgentHub does not record or upload images. A scan fills an editable field. Check the account and names before adding them. You can always type a list instead. Scanning grants no access to a computer.
+
+**Remember names on this device.** This choice starts off. Turning it on and confirming covers all current and future local account nicknames and project names on that device. The file sits in private Application Support. It uses [complete file protection](https://developer.apple.com/documentation/foundation/nsdata/writingoptions/completefileprotection) and encryption with a separate [passcode-dependent key](https://support.apple.com/guide/security/keychain-data-protection-secb0694df1a/web) in the device Keychain. AgentHub marks its folder, staging file and saved list for [backup exclusion](https://developer.apple.com/documentation/foundation/optimizing-your-app-s-data-for-icloud-backup). Apple's exclusion flag is advisory. The key is restricted to that device. Removing its passcode may make the list unreadable. There is no recovery service.
+
+Unlock to reopen saved names. The file leaves out request text, replies, account credentials, pictures, folder locations, selected account, app state and device identifiers. **Hide names** is a temporary display option. To remove the saved list and its key, turn off saving in **Accounts** and confirm. The open session keeps its names and drafts until you quit. If saving or removal fails, AgentHub shows a warning. An unreadable file is never automatically replaced.
+
+On iPhone and iPad, **Compose** keeps a temporary request for each project under its label. Each label also has a quick draft. The review shows the full text, including a standard instruction. Only the copy button uses the device clipboard. The app asks iOS to [keep this copy local](https://developer.apple.com/documentation/uikit/uipasteboard/optionskey/localonly) and [expire it after two minutes](https://developer.apple.com/documentation/uikit/uipasteboard/optionskey/expirationdate). Copying replaces the previous item. Other apps may receive the text. Expiry cannot remove a copy that another app has already saved. The keyboard and any dictation service follow the device settings. Never enter a password, login code, private key or wallet recovery phrase.
 
 The phone and tablet inbox, Mac team preview and website use examples. They do not exchange data with one another. The website has no analytics or background requests. A hosting service can log visits to the page. The browser example clears on reset or reload.
 
-[Read the security and storage review](Docs/SECURITY_REVIEW_051.md) or [check local model limits](Docs/LOCAL_AI.md).
+[Read the security and storage review](Docs/SECURITY_REVIEW_06.md) or [check local model limits](Docs/LOCAL_AI.md).
 
 ## Historical behaviour in preview 0.4
 

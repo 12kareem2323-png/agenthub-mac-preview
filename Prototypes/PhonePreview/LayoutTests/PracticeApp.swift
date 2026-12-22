@@ -3,9 +3,24 @@
 #if targetEnvironment(simulator)
 import SwiftUI
 
+/// Camera-free test input. These switches only exist in the synthetic bundle.
+enum PracticeScan {
+    static var example:String? {
+        get async {
+            let flags = ProcessInfo.processInfo.arguments
+            guard flags.contains("--sample-code") || flags.contains("--other-code") else { return nil }
+            // Simulate an asynchronous recognition after UIKit has presented the cover.
+            try? await Task.sleep(for:.milliseconds(700))
+            if Task.isCancelled { return nil }
+            if flags.contains("--other-code") { return "https://example.org/not-a-project" }
+            return "[AgentHub projects 1]\nWallet Studio\nBeacon API"
+        }
+    }
+}
+
 @main
 struct PracticeApp:App {
-    @ScreenState private var inbox = CompanionModel()
+    @ScreenState private var inbox = CompanionModel(nameFile:.onDevice())
     var body:some Scene {
         WindowGroup {
             CompanionView(model:inbox,copyRequest:{ text in

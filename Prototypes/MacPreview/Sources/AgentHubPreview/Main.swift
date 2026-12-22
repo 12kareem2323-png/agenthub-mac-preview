@@ -261,6 +261,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
         let file = menu("File")
         item(file,"Add a project…",#selector(addProject),"n",own:true)
         item(file,"Add several folders…",#selector(addFolders),"n",mask:[.command,.shift],own:true)
+        item(file,"Project names for iPhone or iPad…",#selector(projectNames),own:true)
         item(file,"Edit shortcut…",#selector(editProject),"e",mask:[.command,.shift],own:true)
         let edit = menu("Edit")
         item(edit,"Undo typing", Selector(("undo:")), "z")
@@ -306,6 +307,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
         case #selector(previousProject): return studio.area == .projects && studio.launch.neighbour(-1) != nil
         case #selector(nextProject): return studio.area == .projects && studio.launch.neighbour(1) != nil
         case #selector(addProject), #selector(addFolders): return studio.launch.maySave
+        case #selector(projectNames): return studio.canChooseNames
         case #selector(editProject): return studio.area == .projects && studio.launch.maySave && !studio.launch.usingExamples && studio.launch.selected != nil
         case #selector(undoChange): return studio.lab.canUndo
         case #selector(reviewEditor): return studio.area == .master || (studio.area == .rules && studio.dirty(studio.document))
@@ -321,6 +323,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
     @objc private func nextProject() { studio?.launch.moveSelection(1) }
     @objc private func addProject() { studio?.addProject() }
     @objc private func addFolders() { studio?.addProject(several:true) }
+    @objc private func projectNames() { studio?.showNames() }
     @objc private func editProject() {
         guard let studio, !studio.launch.usingExamples, let item = studio.launch.selected else { return }
         studio.sheet = .editShortcut(item)

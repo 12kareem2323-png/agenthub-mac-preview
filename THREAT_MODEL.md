@@ -1,10 +1,14 @@
 # Threat model
 
-## Preview 0.5.1
+## Preview 0.6.0
 
-Read the [current review](Docs/SECURITY_REVIEW_051.md) for each data boundary and the remaining risks. The highest-consequence action in this version is sending the wrong material to a different desktop account. A local sign-in, a label, a device unlock and the active identity in the separate desktop application can all differ. The app keeps personal text out of deep links, binds a review to one draft revision and tells the user when a clipboard copy is involved.
+Read the [current review](Docs/SECURITY_REVIEW_06.md) for each data boundary and the remaining risks. The highest-consequence action in this version is sending the wrong material to a different desktop account. A local sign-in, a label, a device unlock and the active identity in the separate desktop application can all differ. The app keeps personal text out of deep links, binds a review to one draft revision and tells the user when a clipboard copy is involved.
 
 A phone request stays separate from the example inbox. The device owner must review each complete request before copying. The editor checks for common secrets, control characters and large input. Rejected pastes cannot submit the older text. A closed editor cannot authorise a new clipboard action. The system clipboard can still expose copied text, and the receiving account can differ from an AgentHub label.
+
+A project-name code is public text from an unknown source. Treat a screenshot or reprinted code as reusable. Require the exact format, byte limits, allowed characters and a review under the active account. Never interpret a scanned value as a link, command, login or permission. Stop scanning when the device leaves the app. Abandon callbacks from a retired editor, account or scan. A name itself can still be sensitive or misleading.
+
+Saving names is a separate opt-in decision. A failed unlock, lost key, corrupted list or interrupted first commit must not turn into an empty list that silently replaces the original. A single writer encrypts a versioned names-only record, verifies the protected staging file and checks the previous encrypted bytes before replacing them. Removal requires a second decision. A hidden name can still be present on disk if saving is on. The app trusts the iOS sandbox, Keychain and file protection. A compromised device or a person who knows the device passcode is outside that boundary.
 
 A confirmed model choice is valid for one decision in one visit. A model download can be redirected. Only a single hop to the approved storage host and exact digest path is allowed. The final response must pass size and checksum verification. A change in host or path intentionally stops delivery. The user can still select a matching file in Finder.
 

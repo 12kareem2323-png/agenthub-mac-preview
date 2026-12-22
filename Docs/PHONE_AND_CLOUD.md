@@ -1,5 +1,7 @@
 # Leaving the Mac at home
 
+**Preview 0.6.0** · A Mac can show a list of selected names as a QR code. On iOS the user can scan or type names, check them, keep a draft for each project and optionally remember the list. This is a one-time import. It cannot authenticate a computer, move a draft, wake the Mac or edit files. [How to try it](../Prototypes/PhonePreview/README.md) · [What is stored](../PRIVACY.md)
+
 **M0 proposal · 18 December 2026**  
 Target iPhone and iPad from the first release. The Mac owns the live project. The phone helps the user respond while away. A server switch, a question and a request to run a command get different controls.
 

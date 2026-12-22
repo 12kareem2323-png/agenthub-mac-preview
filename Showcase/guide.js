@@ -5,15 +5,21 @@ const gallery = {
         hint:'The Mac workspace is shown with example data. Your folders stay where they are.'},
         {label:'Add folders',art:MORE_SHOTS.mac,title:'Set up several projects at once.',alt:'Review folders window with four selected shortcuts and two different Wallet projects.',
         steps:['Select folders in Finder and press Option–Command–C to copy their paths.','In AgentHub press Shift–Command–N, paste the paths and review each name.','Check the shortcuts you want. Save them as a group or undo the whole change.'],
-        hint:'Only the shortcut list changes. AgentHub does not open, move or scan these folders.'}
+        hint:'Only the shortcut list changes. AgentHub does not open, move or scan these folders.'},
+        {label:'Show code',art:NAME_SHOTS.mac,title:'Take just the project names.',alt:'AgentHub on Mac sharing the names Wallet Studio and Beacon API with a temporary QR code.',
+        steps:['Choose File → Project names for iPhone or iPad.','Select names and review the list. Show the QR code only when your other device is ready.','Open Add projects in AgentHub on your device, then tap Scan from Mac.'],
+        hint:'Anyone who sees the code can read the sample names. No paths, drafts or pairing credentials are included.'}
     ]},
     phone:{name:'iPhone',screens:[
         {label:'Team inbox',art:PHONE_SHOT,title:'Answer with one hand.',alt:'iPhone practice question with three quick replies and a review button under the editor.',
-        steps:['Open My queue to see the practice requests assigned to you.','Pick a quick reply or type your own. The review button stays above the keyboard.','Review a sample reply, undo it or move to the next question.'],
+        steps:['Tap Practice, then My queue to see example requests assigned to you.','Pick a quick reply or type your own. The review button stays above the keyboard.','Review a sample reply, undo it or move to the next question.'],
         hint:'The team messages and assignments are practice data. Nothing goes to a teammate.'},
         {label:'Compose',art:MORE_SHOTS.phone,title:'Write a request on your phone.',alt:'iPhone request editor with Change selected and a draft about the available balance.',
         steps:['Choose Compose. Ask a question, request ideas, propose a change or ask for a review.','Read the complete message and choose Copy request. Only the displayed text is copied.','Check the account and project in ChatGPT, then paste on the same device within two minutes.'],
-        hint:'The iOS app can copy a real request. You choose when to send it. This website never accesses your clipboard.'}
+        hint:'The iOS app can copy a real request. You choose when to send it. This website never accesses your clipboard.'},
+        {label:'Scan names',art:NAME_SHOTS.phone,title:'Check each name before adding it.',alt:'Simulator review of a sample list with Wallet Studio and Beacon API in the Personal account.',
+        steps:['Start on Your projects. Choose your account label and tap Add projects.','Type or paste names, or tap Scan from Mac to use the camera.','Edit the list, check the account and choose Add. Tap any project to start a request.'],
+        hint:'The screenshot uses a simulated code. The website never uses a camera. AgentHub project codes cannot pair a phone.'}
     ]},
     pad:{name:'iPad',screens:[
         {label:'Split view',art:PAD_SHOT,title:'Keep the queue in view.',alt:'iPad practice inbox beside the selected Wallet Studio question.',
@@ -21,7 +27,10 @@ const gallery = {
         hint:'This example runs on the iPad simulator. A practice handoff gives nobody access to your Mac.'},
         {label:'Focus',art:MORE_SHOTS.pad,title:'Give one draft more room.',alt:'The same iPad conversation expanded into a single editing pane.',
         steps:['Select a request and use the expand button.','Type, review and decide whether to save the answer.','Use the split view button to return to the same inbox and filters.'],
-        hint:'Both layouts use the same draft. Closing the app clears temporary work.'}
+        hint:'Both layouts use the same draft. Closing the app clears temporary work.'},
+        {label:'Projects',art:NAME_SHOTS.pad,title:'Find a project without reopening a draft.',alt:'iPad project list with four personal projects and a draft in Beacon.',
+        steps:['Choose the account at the top. Only its projects are shown.','Look for a name or a draft marker. Search uses visible names and skips request text.','Open Accounts to remember names on this device if you choose.'],
+        hint:'Saving names starts off. When enabled, the saved list leaves out draft text, folder paths and sign-in details.'}
     ]}
 };
 const position={mac:0,phone:0,pad:0};
@@ -118,6 +127,14 @@ for(const id of ['#prev','#next']) $(id).addEventListener('click',()=>{
 });
 for(const node of all('[data-icon]')) node.outerHTML=icon(node.dataset.icon);
 chooseDevice('mac');
+function applyDemoLink() {
+    if(location.hash==='#phone-demo') {
+        showScreen('mobile');
+        $('#demo').scrollIntoView({block:'start',behavior:'instant'});
+    }
+}
 draw();
 showResearch();
-window.addEventListener('pageshow',e=>{ if(e.persisted) resetDemo(); });
+applyDemoLink();
+window.addEventListener('hashchange',applyDemoLink);
+window.addEventListener('pageshow',e=>{ if(e.persisted) { resetDemo();applyDemoLink(); } });

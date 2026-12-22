@@ -19,7 +19,7 @@ struct RemoteScreen: View {
                         step("1","Set up this Mac","Open ChatGPT settings, go to Connections, then Control this Mac. Choose Set up or Add and finish the account checks.")
                         step("2",tablet ? "Check your iPad" : "Pair your iPhone",
                              tablet ? "Look for Codex or Remote in ChatGPT on iPad. If available, pair it separately using the same account and workspace. If it’s missing, use your paired phone." :
-                             "Scan the QR code with your iPhone. Finish pairing in ChatGPT using the same account and workspace. Keep the code private.")
+                             "Scan the pairing code shown by ChatGPT on this Mac. Finish pairing in ChatGPT using the same account and workspace. Keep the code private.")
                         step("3","Try it before leaving","Switch your phone to mobile data. In Codex or Remote, select this Mac, check the project and ask a question. Review each request before approving edits.")
                         Hairline()
                         HStack(spacing:12) {
@@ -38,9 +38,15 @@ struct RemoteScreen: View {
                         VStack(alignment:.leading,spacing:6) {
                             Text(tablet ? "Write a request on iPad" : "Write a request on iPhone")
                                 .font(.system(size:15,weight:.semibold))
-                            Text("In the AgentHub companion, tap Compose. Write your question, review the full text and choose Copy request. Paste it into the right ChatGPT project on that device. This works without pairing and doesn’t connect to files on your Mac.")
+                            Text("In AgentHub, tap Add projects. Choose Scan from Mac or enter names yourself. Each project and account has a separate draft. Review your request before you paste it into ChatGPT.")
                                 .font(.system(size:13.4)).lineSpacing(2).foregroundStyle(Color.sub)
                                 .fixedSize(horizontal:false,vertical:true)
+                            if studio.canChooseNames {
+                                ActionButton(title:"Choose project names",icon:"qrcode",compact:true) { studio.showNames() }
+                                    .accessibilityIdentifier("remote.names")
+                                Text("The list contains names only. Pairing happens separately in ChatGPT.")
+                                    .font(.system(size:12.5)).foregroundStyle(Color.sub).fixedSize(horizontal:false,vertical:true)
+                            }
                         }
                     }.padding(18).frame(maxWidth:.infinity,alignment:.leading)
                 }

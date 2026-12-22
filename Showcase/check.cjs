@@ -89,6 +89,16 @@ async function run(){
             assert(await find('[data-project="0"] small').isVisible(),'Draft state is missing at '+width);
             await find('.hero a[href="#demo"]').click();
             await page.waitForFunction(()=>document.querySelector('#demo').getBoundingClientRect().top<24);
+            if(width<=700 && height<=720) {
+                assert.equal(await find('.mode-short:visible').count(),4);
+                await find('#phone-demo').getByText('Mobile',{exact:true}).waitFor({state:'visible'});
+                assert.equal(await page.getByRole('button',{name:/Mobile.*Phone.*iPad/}).count(),1);
+                const buttons=await find('[data-screen]').evaluateAll(nodes=>nodes.map(node=>{
+                    const rect=node.getBoundingClientRect();
+                    return [rect.top,rect.width,rect.height];
+                }));
+                assert(buttons.every(([top,w,h])=>Math.abs(top-buttons[0][0])<1 && w>=44 && h>=44));
+            }
             const first=await find('[data-act="preview"]').boundingBox();
             assert(first.y>=0 && first.y+first.height<=height,'First action below the fold at '+width);
             assert.equal(await find('#inboxSummary').textContent(),'3 open · 1 for you');
@@ -236,6 +246,123 @@ async function run(){
                     if(!quick) await checks('custom reply');
                 }
             }
+            await find('#account').selectOption('personal');
+            await find('[data-screen="mobile"]').click();
+            const pick = n => find('[data-pick="'+n+'"]');
+            const phone = n => find('[data-mobile="'+n+'"]');
+            assert(await find('[data-act="names"]').isDisabled());
+            await pick(0).click();
+            await pick(2).click();
+            await act('names');
+            assert.match(await find('#namesOnly').innerText(),/Wallet Studio[\s\S]*Beacon API/);
+            assert.doesNotMatch(await find('#namesOnly').innerText(),/Atlas Studio|account|fit on a small screen/);
+            await geometry(width+' name review');
+            if(snap) await shot('Names'+width);
+            const sample=find('#sampleTransfer');
+            await act('sample-qr');
+            assert(await sample.isVisible());
+            assert.equal(await find('#sampleLabels').textContent(),'Wallet Studio · Beacon API');
+            const assertCode=async mask=>{
+                const picture=find('#sampleImage');
+                await picture.evaluate(node=>node.decode());
+                const expected=readFileSync(join(__dirname,'media','sample-'+mask+'.png')).toString('base64');
+                assert.equal(await picture.getAttribute('src'),'data:image/png;base64,'+expected);
+                if(width===1440 && snap){
+                    const folder=join(out,'codes');
+                    mkdirSync(folder,{recursive:true});
+                    await picture.screenshot({path:join(folder,'sample-'+mask+'.png')});
+                }
+                const r=await picture.boundingBox();
+                assert(r.width>=160 && Math.abs(r.width-r.height)<1 && r.x>=0 && r.x+r.width<=width+1,'Sample image should be square and fit the screen');
+                assert(await sample.evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+            };
+            await assertCode(5);
+            await focusVisible('#closeCode');
+            if(snap) await shot('SampleCode'+width);
+            if(!quick && [390,1440].includes(width)) await checks('sample code '+width);
+            await page.keyboard.press('Escape');
+            assert(!await sample.isVisible());
+            assert.equal(await find('#sampleImage').getAttribute('src'),null);
+            assert.equal(await find('#sampleLabels').textContent(),'');
+            assert(await find('[data-act="sample-qr"]').evaluate(node=>node===document.activeElement));
+            assert.equal(await find('[data-mobile]').count(),0);
+            if(width===1440){
+                for(const mask of [1,2,3,4,6,7,5]){
+                    for(let n=0;n<3;n++){
+                        if((await pick(n).getAttribute('aria-pressed')==='true')!==Boolean(mask&(1<<n))) await pick(n).click();
+                    }
+                    await act('names');
+                    await act('sample-qr');
+                    await assertCode(mask);
+                    const names=['Wallet Studio','Atlas Studio','Beacon API'].filter((_,n)=>mask&(1<<n));
+                    assert.equal(await find('#sampleLabels').textContent(),names.join(' · '));
+                    await find('#closeCode').click();
+                    assert(!await sample.isVisible());
+                    assert(await find('[data-act="sample-qr"]').evaluate(node=>node===document.activeElement));
+                }
+            }
+            await find('#account').selectOption('study');
+            assert.equal(await find('#namesOnly').count(),0);
+            assert(await find('[data-act="names"]').isDisabled());
+            await find('#account').selectOption('personal');
+            assert.equal(await find('[data-act="add-names"]').count(),0);
+            await act('names');
+            await pick(2).click();
+            assert.equal(await find('[data-act="add-names"]').count(),0);
+            await pick(2).click();
+            await act('names');
+            await act('add-names');
+            assert.equal(await find('[data-mobile]').count(),2);
+            await phone(2).click();
+            assert.equal(await find('#mobileText').inputValue(),'');
+            assert(await find('[data-act="ready"]').isDisabled());
+            const note='Explain the offline flow. <b>Example</b>';
+            await find('#mobileText').fill(note);
+            await phone(0).click();
+            assert.equal(await find('#mobileText').inputValue(),'');
+            await phone(2).click();
+            assert.equal(await find('#mobileText').inputValue(),note);
+            await act('ready');
+            const prepared=await find('#phonePreview').textContent();
+            assert(prepared.startsWith(note));
+            assert.doesNotMatch(prepared,/Beacon API|Personal|Wallet Studio/);
+            assert.equal(await find('#phonePreview b').count(),0);
+            await geometry(width+' mobile result');
+            if(!quick && [390,1440].includes(width)) await checks('mobile preview '+width);
+            await find('#account').selectOption('study');
+            assert.equal(await find('[data-mobile]').count(),0);
+            assert.equal(await find('#phonePreview').count(),0);
+            await find('#account').selectOption('personal');
+            assert.equal(await find('#phonePreview').count(),0);
+            await phone(2).click();
+            assert.equal(await find('#mobileText').inputValue(),note);
+            if(snap) await shot('PhoneDemo'+width);
+            await act('restart-preview');
+            const setting = find('#demoSwitch');
+            assert.equal(await setting.getAttribute('aria-checked'),'false');
+            assert.equal(await find('#afterLaunch').textContent(),'No saved project names');
+            await setting.press('Space');
+            assert.equal(await setting.getAttribute('aria-checked'),'true');
+            assert.match(await find('#afterLaunch').textContent(),/Wallet Studio.*Beacon API/);
+            assert.doesNotMatch(await find('#pocket').innerText(),/offline flow|Atlas Studio/);
+            assert.match(await find('.no-drafts').textContent(),/always clears/);
+            await geometry(width+' name retention preview');
+            if(snap) await shot('Remember'+width);
+            if(!quick && [390,1440].includes(width)) await checks('remember names '+width);
+            await setting.press('Enter');
+            assert.equal(await setting.getAttribute('aria-checked'),'false');
+            await act('back-to-phone');
+            assert.equal(await find('#mobileText').inputValue(),note);
+            await act('restart-preview');
+            await setting.click();
+            await find('#account').selectOption('study');
+            assert.equal(await setting.count(),0);
+            assert.equal(await find('[data-mobile]').count(),0);
+            await find('#account').selectOption('personal');
+            assert.equal(await find('#mobileText').inputValue(),note);
+            await act('restart-preview');
+            assert.equal(await setting.getAttribute('aria-checked'),'false');
+            await act('back-to-phone');
             await find('[data-screen="local"]').click();
             for (const [ram,expected] of [[8,'0.6B'],[16,'1.7B'],[64,'14B'],[512,'235B']]){
                 await find('#ram').selectOption(String(ram));
@@ -284,7 +411,7 @@ async function run(){
             const thumb=await find('#screenshot').boundingBox();
             const label=await find('.zoom-label').boundingBox();
             assert(label.y>=thumb.y+thumb.height,'Zoom button overlaps the screenshot');
-            await find('.zoom').click();assert(await find('dialog').isVisible());
+            await find('.zoom').click();assert(await find('#enlarged').isVisible());
             if (width<=700){
                 await find('#bigshot').evaluate(img=>img.decode());
                 assert((await find('#bigshot').boundingBox()).height>thumb.height,'Enlarged image should be larger');
@@ -292,7 +419,7 @@ async function run(){
                 await find('#image-pane').focus();
                 await focusVisible('#image-pane');
             }
-            await page.keyboard.press('Escape');assert(!await find('dialog').isVisible());
+            await page.keyboard.press('Escape');assert(!await find('#enlarged').isVisible());
             for (const device of ['mac','phone','pad']) {
                 await find('[data-device="'+device+'"]').click();
                 await find('[data-shot="0"]').click();
@@ -309,6 +436,15 @@ async function run(){
                 assert((await second.boundingBox()).height >= 44);
                 await geometry(width+' '+device+' second screenshot');
                 if (snap) { await focus('#tour'); await shot('Gallery-'+device+'-'+width); }
+                const third=find('[data-shot="2"]');
+                await third.click();
+                await find('#screenshot').evaluate(img=>img.decode());
+                assert.equal(await third.getAttribute('aria-pressed'),'true');
+                assert.match(await find('#screenshot').getAttribute('alt'),/temporary QR code|Simulator review|iPad project list/);
+                assert((await third.boundingBox()).height>=44);
+                await geometry(width+' '+device+' transfer example');
+                if(snap){ await focus('#tour'); await shot('Transfer-'+device+'-'+width); }
+                await second.click();
             }
             await find('[data-device="phone"]').click();
             assert.equal(await find('[data-shot="1"]').getAttribute('aria-pressed'),'true');
@@ -336,7 +472,25 @@ async function run(){
         assert(motion.visible,'Animated content must become visible');
         await find('[data-screen="team"]').click();
         assert(await find('[data-choice="0"]').isVisible());
-        console.log('Checked',engine,'standard motion and keyboard navigation');
+        await page.goto(localFile+'#phone-demo',{waitUntil:'load'});
+        await page.waitForFunction(()=>document.querySelector('#stage')?.dataset.mode==='mobile');
+        assert.equal(await find('#phone-demo').getAttribute('aria-pressed'),'true');
+        assert(await find('[data-act="names"]').isDisabled());
+        await page.reload({waitUntil:'load'});
+        assert.equal(await find('#stage').getAttribute('data-mode'),'mobile');
+        await page.setViewportSize({width:844,height:390});
+        await find('[data-pick="0"]').click();
+        await act('names');
+        await act('sample-qr');
+        await find('#sampleImage').evaluate(img=>img.decode());
+        await focusVisible('#closeCode');
+        await geometry('landscape sample code');
+        const rectangle=await find('#sampleImage').boundingBox();
+        assert(rectangle.height>=160 && rectangle.y+rectangle.height<=390,'QR image should fit in landscape');
+        if(engine==='chrome')await shot('SampleLandscape');
+        await find('#closeCode').click();
+        assert.equal(await find('[data-mobile]').count(),0);
+        console.log('Checked',engine,'standard motion, phone example link, landscape sample code and keyboard navigation');
         assert(!failures.length,Array.from(new Set(failures)).join('\n').slice(0,2000));
         console.log('PASS. No remote requests, script errors, overflow or tested interaction failures.'+(quick?'':' Automated accessibility checks passed.'));
     }finally{clearTimeout(watchdog);await browser?.close();}

@@ -97,7 +97,8 @@ struct MobileReply:Identifiable,Equatable,Sendable {
     private var owners = [DraftKey:Teammate]()
     private var previousOwners = [DraftKey:Teammate]()
     let items = CompanionItem.samples
-    var profiles = [MobileProfile("Personal"),MobileProfile("Study")]
+    private(set) var profiles = [MobileProfile("Personal"),MobileProfile("Study")]
+    let nameMemory:NameMemory
     var selected:String?
     var filter = ""
     var folder = Folder.pending
@@ -105,31 +106,61 @@ struct MobileReply:Identifiable,Equatable,Sendable {
     private(set) var account = UUID()
     var lastAction:String?
     var review:MobileReply?
-    var privacy = false
-    private var requests = [UUID:RequestDraft]()
-    var requestPad:RequestPad? {
+    private(set) var showsProjectHome = true
+    var privacy = false {
         didSet {
-            if let oldValue, oldValue !== requestPad {
-                oldValue.close()
-                requests[oldValue.owner] = oldValue.draft
+            if privacy != oldValue { requestWindow = nil }
+        }
+    }
+    func openProjectHome() {
+        back()
+        searchActive = false
+        showsProjectHome = true
+    }
+    func openPracticeInbox() {
+        back()
+        showsProjectHome = false
+    }
+    private var books = [UUID:RequestBook]()
+    var requestWindow:RequestWindow? {
+        didSet {
+            if let previous = oldValue, previous !== requestWindow {
+                previous.close()
+                books[previous.owner] = previous.book
             }
         }
     }
-    var hasRequest:Bool { !(requests[account]?.detail.isEmpty ?? true) }
-    var draftTotal:Int { unfinishedCount + (hasRequest ? 1 : 0) }
-    private var resumeOwner:UUID?
+    var requestPad:RequestPad? { requestWindow?.pad }
+    var requestRows:[ProjectDraftRow] { books[account]?.drafts(masked:privacy) ?? [] }
+    var projectRows:[ProjectDraftRow] {
+        books[account]?.rows(masked:privacy).filter { !$0.isQuick || $0.hasText } ?? []
+    }
+    func matchingProjects(_ query:String) -> [ProjectDraftRow] {
+        ProjectDraftRow.filter(projectRows,by:query)
+    }
+    var hasRequest:Bool { !requestRows.isEmpty }
+    var draftTotal:Int { unfinishedCount + requestRows.count }
+    private struct ResumeTarget {
+        let owner:UUID
+        let project:UUID
+    }
+    private var resumeTarget:ResumeTarget?
 
-    // Present the editor only after the draft tray has really closed. A lock or
-    // profile change during that transition cancels the request to reopen it.
-    func resumeRequest(owner:UUID) {
-        guard showsDrafts, owner == account, hasRequest, requestPad == nil else { return }
-        resumeOwner = owner
+    // Resume only the chosen project when the tray closes. Switching accounts
+    // or locking in the meantime revokes the target, even after switching back.
+    func resumeRequest(owner:UUID,project:UUID? = nil) {
+        guard showsDrafts, owner == account, requestWindow == nil else { return }
+        let drafts = requestRows
+        guard let id = project ?? drafts.first?.id, drafts.contains(where:{ $0.id == id }) else { return }
+        resumeTarget = ResumeTarget(owner:owner,project:id)
         showsDrafts = false
     }
     func draftsDismissed() {
-        defer { resumeOwner = nil }
-        guard resumeOwner == account, !showsDrafts, !showsAccounts, !showSetup, hasRequest else { return }
-        startRequest()
+        defer { resumeTarget = nil }
+        guard let target = resumeTarget, target.owner == account,
+              !showsDrafts, !showsAccounts, !showSetup, requestWindow == nil,
+              requestRows.contains(where:{ $0.id == target.project }) else { return }
+        startRequest(project:target.project)
     }
     func profiles(matching query:String) -> [MobileProfile] {
         // Match visible labels only. Do not expose private names to search.
@@ -139,10 +170,20 @@ struct MobileReply:Identifiable,Equatable,Sendable {
             return terms.allSatisfy { display.localizedStandardContains(String($0)) }
         }
     }
-    func startRequest() {
-        guard requestPad == nil else { return }
+    func startRequest(project:UUID? = nil,addingProjects:Bool = false) {
+        guard requestWindow == nil, !showsDrafts, !showsAccounts, !showSetup else { return }
+        let book = books[account] ?? RequestBook()
+        if addingProjects && (privacy || project != nil || book.rows(masked:false).count > ProjectNames.limit) { return }
+        if let project, !projectRows.contains(where:{ $0.id == project }) { return }
         searchActive = false
-        requestPad = RequestPad(owner:account,draft:requests[account] ?? RequestDraft())
+        resumeTarget = nil
+        let session = RequestWindow(owner:account,book:book,masked:privacy,project:project,addingProjects:addingProjects)
+        session.namesChanged = { [weak self,weak session] in
+            guard let self, let session, requestWindow === session, !session.closed, account == session.owner else { return }
+            books[session.owner] = session.book
+            namesDidChange()
+        }
+        requestWindow = session
     }
     var showsAccounts = false
     var showsDrafts = false
@@ -155,7 +196,35 @@ struct MobileReply:Identifiable,Equatable,Sendable {
     private var answers = [DraftKey:String]()
     private var revision:UInt64 = 0
     var current:CompanionItem? { items.first { $0.id == selected } }
-    public init() { account = profiles[0].id }
+    public convenience init() { self.init(nameFile:nil) }
+    init(nameFile:NameFile?) {
+        nameMemory = NameMemory(file:nameFile)
+        account = profiles[0].id
+    }
+
+    func loadNames() async {
+        await nameMemory.load { names in
+            let restored = names.accounts.map { MobileProfile($0.name) }
+            guard let first = restored.first else { return }
+            profiles = restored
+            account = first.id
+            for (profile,row) in zip(restored,names.accounts) {
+                books[profile.id] = RequestBook(names:row.projects)
+            }
+        }
+    }
+
+    private var namesOnly:NameList {
+        NameList(accounts:profiles.map { profile in
+            NameList.Account(name:profile.name,projects:books[profile.id]?.names ?? [])
+        })
+    }
+
+    private func namesDidChange() {
+        if nameMemory.savingEnabled { nameMemory.save(namesOnly) }
+    }
+    func rememberNames() { nameMemory.save(namesOnly,explicit:true) }
+    func forgetNames() { nameMemory.forget() }
 
     var matches:[CompanionItem] {
         let terms = filter.prefix(120).split(whereSeparator:\.isWhitespace)
@@ -301,10 +370,14 @@ struct MobileReply:Identifiable,Equatable,Sendable {
     }
 
     func proposedLabels(_ text:String) throws(LabelIssue) -> [String] {
+        try Self.validatedLabels(text,existing:profiles.map(\.name))
+    }
+
+    nonisolated static func validatedLabels(_ text:String,existing:[String]) throws(LabelIssue) -> [String] {
         guard text.utf8.count <= 3300 else { throw .length }
         let lines = text.split(omittingEmptySubsequences:false,whereSeparator:\.isNewline)
         var batch = [String]()
-        var seen = Set(profiles.map { $0.name.folding(options:[.caseInsensitive,.diacriticInsensitive],locale:nil) })
+        var seen = Set(existing.map { $0.folding(options:[.caseInsensitive,.diacriticInsensitive],locale:nil) })
         let words = lines.flatMap { $0.split(whereSeparator:\.isWhitespace) }
         guard !Self.couldBePhrase(words) else { throw .privateText }
         for (index,raw) in lines.enumerated() {
@@ -313,7 +386,7 @@ struct MobileReply:Identifiable,Equatable,Sendable {
             guard (1...28).contains(label.count), label.utf8.count <= 106,
                   label.unicodeScalars.allSatisfy({CharacterSet.alphanumerics.contains($0) || " -".unicodeScalars.contains($0)}),
                   label.first?.isLetter == true || label.first?.isNumber == true else { throw .invalid(index + 1) }
-            guard label.range(of:#"(?i)password|token|secret|^sk-|api[ -]?key|[a-z0-9-]{22,}"#,options:.regularExpression) == nil,
+            guard label.range(of:#"(?i)password|token|secret|^sk-|api[ -]?key|bearer|^\p{Nd}{4,12}$|[a-z0-9-]{22,}"#,options:.regularExpression) == nil,
                   (try? RequestSafety.check(label)) != nil else { throw .privateText }
             guard seen.insert(label.folding(options:[.caseInsensitive,.diacriticInsensitive],locale:nil)).inserted else {
                 throw .duplicate(index + 1)
@@ -321,7 +394,7 @@ struct MobileReply:Identifiable,Equatable,Sendable {
             batch.append(label)
         }
         guard !batch.isEmpty else { throw .empty }
-        guard profiles.count + batch.count <= 32 else { throw .limit(32 - profiles.count) }
+        guard existing.count + batch.count <= 32 else { throw .limit(32 - existing.count) }
         return batch
     }
     @discardableResult func addLabels(_ text:String) -> Bool {
@@ -329,14 +402,16 @@ struct MobileReply:Identifiable,Equatable,Sendable {
         let batch = names.map(MobileProfile.init)
         guard let first = batch.first else { return false }
         profiles.append(contentsOf:batch)
+        namesDidChange()
         changeAccount(first.id)
         return true
     }
-    private static func couldBePhrase(_ words:[Substring]) -> Bool {
+    nonisolated static func couldBePhrase(_ words:[Substring]) -> Bool {
         [12,15,18,21,24].contains(words.count) && words.allSatisfy { (3...8).contains($0.count) && $0.allSatisfy { $0.isASCII && $0.isLowercase } }
     }
     func select(_ item:CompanionItem) {
         guard items.contains(item) else { return }
+        showsProjectHome = false
         invalidateDecision()
         lastAction = nil
         selected = item.id
@@ -432,8 +507,8 @@ struct MobileReply:Identifiable,Equatable,Sendable {
         lastAction = "Reply restored as a draft."
     }
     public func clearOverlays() {
-        resumeOwner = nil
-        requestPad = nil
+        resumeTarget = nil
+        requestWindow = nil
         invalidateDecision()
         showsDrafts = false
         showsAccounts = false

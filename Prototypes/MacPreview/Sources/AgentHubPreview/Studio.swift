@@ -34,11 +34,13 @@ enum Area: String, CaseIterable, Identifiable {
 
 enum Dialog: Identifiable {
     case localAI, companion, accounts, handoff(DesktopRequest), credits
+    case projectNames(ProjectTransfer)
     case addShortcut, addFolders, editShortcut(ProjectLink), importList, listReview(ShortcutChangeSet)
     case review(Proposal), edit(Server), config(Server), commands, about, reset, guide, profiles, discard(String)
     var id: String {
         switch self {
         case .localAI: "localAI"
+        case .projectNames(let source): source.id.uuidString
         case .companion: "mobileCompanion"
         case .accounts: "accounts"
         case .handoff(let ticket): ticket.id.uuidString

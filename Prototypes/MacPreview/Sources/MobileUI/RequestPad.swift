@@ -20,9 +20,10 @@ struct ReviewedRequest:Equatable {
 @MainActor @Observable final class RequestPad:Identifiable {
     let id = UUID()
     let owner:UUID
-    private(set) var draft:RequestDraft
+    private(set) var draft:RequestDraft { didSet { revision &+= 1 } }
     private(set) var review:ReviewedRequest?
-    private(set) var rejection:String?
+    private(set) var rejection:String? { didSet { if oldValue != rejection { revision &+= 1 } } }
+    private(set) var revision:UInt64 = 0
     private(set) var fieldID = 0
     private(set) var copied = false
     private(set) var failed = false

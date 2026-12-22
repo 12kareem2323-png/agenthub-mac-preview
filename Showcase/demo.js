@@ -30,7 +30,7 @@ const tips = [
     'Ask for a review of the changes, risks and tests still needed.'
 ];
 // Reading an inbox item must not change which draft you return to.
-const newAccount = () => ({draft:0,team:0,jobs:projects.map(p=>({
+const newAccount = () => ({draft:0,team:0,phone:mobileWorkspace(),jobs:projects.map(p=>({
     draft:'',practice:false,example:p.draft,mode:0,choice:-1,custom:'',composing:false,
     owner:p.owner,answer:-1,prior:null
 }))});
@@ -74,10 +74,13 @@ function draw(focus,notify) {
     const assigned=state.jobs.filter(mine).length;
     $('#inboxSummary').textContent=open ? open+' open · '+assigned+' for you' : 'All answered';
     $('#draftSummary').textContent=screen==='draft' ? 'Preview a draft' : projects[state.draft].name;
+    const phoneCount=state.phone.added.size;
+    $('#phoneSummary').textContent=phoneCount ? phoneCount+(phoneCount===1?' project':' projects') : 'Try a transfer';
     mark('[data-screen]','screen',screen);
     const previous=stage.dataset.mode;
     stage.dataset.mode = screen;
     if (screen === 'local') drawLocal();
+    else if (screen === 'mobile') drawMobile();
     else {
         const inbox = screen === 'team';
         stage.innerHTML = '<aside class="queue"><h3>'+(inbox?'Inbox':'Projects')+'</h3><div class="projects">'+
@@ -212,6 +215,8 @@ function commitReview() {
     }
 }
 function resetPending() {
+    closeSampleCode();
+    mobileStep='list';
     previewing=false;
     reviewing=null;
     local.step='ready';
@@ -250,6 +255,7 @@ stage.addEventListener('click',event=>{
     const b=event.target.closest('button');
     if (!b || b.disabled) return;
     const data=b.dataset;
+    if(screen==='mobile') { mobileAction(data);return; }
     const selected=workspace();
     const item=job();
     if (data.project!==undefined) {

@@ -74,13 +74,21 @@ def check_app():
         require(entitlements == {"com.apple.security." + k: True for k in keys}, name + " entitlements")
         require(all(v is True for v in entitlements.values()), name + " entitlement types")
     project = (PHONE / "AgentHubPhone.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+    info = plistlib.loads((PHONE / "AgentHubPhone/Info.plist").read_bytes())
+    require({k for k in info if k.endswith("UsageDescription")} ==
+            {"NSCameraUsageDescription", "NSFaceIDUsageDescription"}, "Review iOS privacy permissions")
+    require("when you tap Scan" in info["NSCameraUsageDescription"], "Explain camera consent")
+    require(info["UIApplicationSceneManifest"]["UIApplicationSupportsMultipleScenes"] is False,
+            "The mobile name file requires a single scene")
+    require(not any(flag in project for flag in ("LAYOUT_SCAN_FIXTURE", "PREVIEW_QA", "PracticeApp.swift")),
+            "Separate test-only controls from AgentHubPhone")
     for name in ("Info", "CLI"):
         info = plistlib.loads((MAC / f"Support/{name}.plist").read_bytes())
         for setting, key in [("MARKETING_VERSION", "CFBundleShortVersionString"),
                              ("CURRENT_PROJECT_VERSION", "CFBundleVersion")]:
             values = re.findall(setting + r"\s*=\s*([^;]+);", project)
             require(len(values) >= 2 and set(values) == {info[key]}, name + " version mismatch")
-    print("PASS Apple version fields, entitlement files, licence and notice copies")
+    print("PASS Apple versions, entitlements, camera purpose, single-scene storage, test separation and credits")
 
 
 def check_docs():
@@ -127,11 +135,21 @@ def check_tour():
     require({"Walkthrough.mp4", "Walkthrough.vtt", "GettingStarted.pdf"} <= page.references,
             "Link the film, timed captions and guide")
     vtt = (tour / "Walkthrough.vtt").read_text(encoding="utf-8")
-    cues = re.findall(r"^00:00:(\d\d)\.000 --> 00:00:(\d\d)\.000$", vtt, re.M)
-    require([(int(a), int(b)) for a, b in cues] == [(i, i+4) for i in range(0, 52, 4)],
-            "Missing or discontinuous 52-second captions")
-    require(page.chapters == [0, 8, 16, 28, 36, 44], "Review chapters against the film")
-    print("PASS local tour assets, six chapters and 13 timed captions")
+    def timestamp(seconds):
+        return f"00:{seconds // 60:02}:{seconds % 60:02}.000"
+
+    blocks = re.split(r"\n{2,}", vtt.strip())
+    require(blocks[0] == "WEBVTT" and len(blocks) == 16, "Expected 15 timed captions")
+    for number, block in enumerate(blocks[1:], 1):
+        lines = block.splitlines()
+        timing = f"{timestamp((number-1)*4)} --> {timestamp(number*4)}"
+        require(len(lines) >= 3 and lines[:2] == [str(number), timing] and all(t.strip() for t in lines[2:]),
+                f"Missing or discontinuous caption {number}")
+        words = lines[2:]
+        require(len(words) <= 2 and max(map(len, words)) <= 40 and len(" ".join(words)) <= 68,
+                f"Caption {number} is too long for its four-second scene")
+    require(page.chapters == [0, 8, 16, 28, 36, 44, 52], "Review chapters against the film")
+    print("PASS local tour assets, seven chapters and 15 timed captions")
 
 
 def check_site():

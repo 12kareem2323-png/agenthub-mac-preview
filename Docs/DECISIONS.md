@@ -1,6 +1,8 @@
 # Engineering decisions
 
-**M0 · 18 December 2026 · All proposals are reversible until approved**
+**M0 · 18 December 2026 · Initial proposals**
+
+The first six decisions describe the original plan. [Decision 07](#07--taking-names-to-another-screen) records the narrower workflow in preview 0.6.0. The [current architecture](../ARCHITECTURE.md) shows what the app ships.
 
 The owner chose a free open-source project, Mac support for M1 and Intel, a first-release CLI and both iPhone and iPad. The owner also requested phone replies and links to agent-created files across cloud providers. The recommendations below translate those goals into a design.
 
@@ -59,3 +61,15 @@ Choose private CloudKit records for companion state, signed per device with a se
 | M10 | Verify [Developer ID distribution](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/), [hardened runtime](https://developer.apple.com/documentation/security/hardened-runtime) and [notarisation](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution). Review signing, external submission and publishing separately. An open-source licence does not supply Apple programme membership. |
 
 Revisit a decision if a client changes its format, a library fails a round-trip test, either architecture cannot build, an account boundary is impossible to preserve, a provider cannot support safe file access or a proposed integration requires broader authority.
+
+## 07 · Taking names to another screen
+
+**Preview 0.6.0 · 19 December 2026**
+
+A person with ten projects on one Mac needs to find the right project on a phone. Copying a Mac path would reveal private directory names and still give the phone no access to the folder. Use a small, versioned text list of selected titles instead. The Mac shows a QR code in private on request. People without a camera can type or paste the same titles. The website embeds seven fixed combinations of fictional names and has no camera code.
+
+Open the review for the account currently displayed. Selecting a different account, locking, revising the editor or dismissing the scan cancels the previous scan. Names have no authentication or authority. A code in a screenshot can always be read again, so a time limit on the Mac protects the display only. A copied request is a separate decision.
+
+For a returning user, make storage optional and limit the record to account nicknames and their project names. A single writer owns a protected file under Application Support. A passcode-bound Keychain item protects the local key. The main app grants access after device unlock. A short list with a fixed shape avoids a database migration and keeps editor text, permission state and logins outside the record. If the device cannot protect the list, keep the session open and show the problem. Removal requires a confirmation.
+
+This decision leaves the proposed CloudKit workflow in section 05 open. It provides no network transport, remote wake, team membership or account authority. New permissions require their own review. See the [privacy review](SECURITY_REVIEW_06.md), [mobile checks](../Prototypes/PhonePreview/README.md) and [website QR checks](../Showcase/README.md#scan-a-sample-from-another-screen).

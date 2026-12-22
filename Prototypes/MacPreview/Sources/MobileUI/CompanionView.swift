@@ -13,6 +13,16 @@ public struct CompanionView:View {
         self.onLock = onLock
     }
     public var body:some View {
+        if model.nameMemory.phase == .opening {
+            ProgressView("Checking for saved names…")
+                .frame(maxWidth:.infinity,maxHeight:.infinity)
+                .task { await model.loadNames() }
+        } else {
+            workspace
+        }
+    }
+
+    private var workspace:some View {
         GeometryReader { geometry in
             let narrow = geometry.size.width < 560
             #if os(iOS)
@@ -25,27 +35,23 @@ public struct CompanionView:View {
             VStack(spacing:0) {
                 top(split:split,canFocus:supportsSplit,narrow:narrow)
                 Divider()
-                HStack(spacing:0) {
-                    if split || model.current == nil {
-                        VStack(spacing:0) {
-                            MobileInbox(model:model,split:split)
-                            Divider()
-                            InboxToolbar(model:model)
-                        }.frame(width:split ? min(410,max(336,geometry.size.width * 0.37)) : nil)
-                        if split { Divider() }
-                    }
-                    if let item = model.current {
-                        MobileConversation(model:model,item:item).id(DraftKey(account:model.account,item:item.id))
-                    } else if split {
-                        NextRequestPreview(model:model)
-                    }
-                }.frame(maxHeight:.infinity)
+                #if os(iOS)
+                if model.showsProjectHome {
+                    YourProjects(model:model).id(model.account)
+                    Divider()
+                    InboxToolbar(model:model,personal:true)
+                } else {
+                    practice(split:split,width:geometry.size.width)
+                }
+                #else
+                practice(split:split,width:geometry.size.width)
+                #endif
             }.animation(reduce ? nil : .easeOut(duration:0.15),value:model.selected)
         }
         .tint(Color.hubAccent).background(Color.hubBase.ignoresSafeArea())
         #if os(iOS)
-        .sheet(item:$model.requestPad) { session in
-            RequestPadView(model:model,pad:session,write:copyRequest)
+        .sheet(item:$model.requestWindow) { window in
+            RequestWindowView(model:model,window:window,write:copyRequest)
         }
         #endif
         .sheet(isPresented:$model.showsAccounts) { MobileAccounts(model:model) }
@@ -56,8 +62,36 @@ public struct CompanionView:View {
         .sheet(item:$model.review) { selection in MobileReview(model:model,request:selection) }
     }
 
+    private func practice(split:Bool,width:CGFloat) -> some View {
+        HStack(spacing:0) {
+            if split || model.current == nil {
+                VStack(spacing:0) {
+                    MobileInbox(model:model,split:split)
+                    Divider()
+                    InboxToolbar(model:model)
+                }.frame(width:split ? min(410,max(336,width * 0.37)) : nil)
+                if split { Divider() }
+            }
+            if let item = model.current {
+                MobileConversation(model:model,item:item).id(DraftKey(account:model.account,item:item.id))
+            } else if split {
+                NextRequestPreview(model:model)
+            }
+        }.frame(maxHeight:.infinity)
+    }
+
+    private var supportsHome:Bool {
+        #if os(iOS)
+        true
+        #else
+        false
+        #endif
+    }
+
+    private var personal:Bool { supportsHome && model.showsProjectHome }
+
     private func top(split:Bool,canFocus:Bool,narrow:Bool) -> some View {
-        let back = !split && model.current != nil
+        let back = !personal && !split && model.current != nil
         let large = typeSize.isAccessibilitySize || (narrow && typeSize >= .xxLarge)
         return HStack(spacing:6) {
             if back {
@@ -65,17 +99,22 @@ public struct CompanionView:View {
                     Image(systemName:"chevron.backward").font(.body.weight(.semibold))
                         .frame(width:44,height:44).contentShape(Rectangle())
                 }.accessibilityLabel("Back to inbox").accessibilityIdentifier("inbox.back")
+            } else if !personal && supportsHome {
+                Button { model.openProjectHome() } label:{
+                    Image(systemName:"folder.fill").font(.body.weight(.medium)).foregroundStyle(Color.hubAccent)
+                        .frame(width:44,height:44).contentShape(Rectangle())
+                }.accessibilityLabel("Your projects").accessibilityIdentifier("inbox.projects")
             } else if !narrow || !large {
                 HubMark().frame(width:34,height:34).padding(.trailing,3)
             }
             if !narrow || !large {
                 VStack(alignment:.leading,spacing:2) {
                     Text("AgentHub").font(.headline.weight(.bold)).lineLimit(1)
-                    Text("Practice inbox").font(.footnote.weight(.medium)).foregroundStyle(Color.hubAccent).lineLimit(1)
+                    Text(personal ? "On this device" : "Practice inbox").font(.footnote.weight(.medium)).foregroundStyle(Color.hubAccent).lineLimit(1)
                 }.fixedSize(horizontal:true,vertical:false).accessibilityElement(children:.combine)
             }
             Spacer(minLength:0)
-            if canFocus && model.current != nil {
+            if !personal && canFocus && model.current != nil {
                 Button { model.focused.toggle() } label:{
                     Image(systemName:model.focused ? "rectangle.split.2x1" : "arrow.up.left.and.arrow.down.right").frame(width:44,height:44).contentShape(Rectangle())
                 }.accessibilityIdentifier("inbox.focus").accessibilityLabel(model.focused ? "Show inbox beside reply" : "Focus on reply")
@@ -91,7 +130,7 @@ public struct CompanionView:View {
             Button(action:onLock) {
                 Image(systemName:"lock").font(.headline).frame(width:44,height:44).contentShape(Rectangle())
             }.accessibilityLabel("Lock AgentHub").accessibilityIdentifier("inbox.lock")
-        }.padding(.leading, back ? 4 : 16).padding(.trailing,6)
+        }.padding(.leading, back || (supportsHome && !personal) ? 4 : 16).padding(.trailing,6)
             .padding(.vertical,7).buttonStyle(.plain).background(Color.hubCard)
     }
 }
@@ -100,19 +139,26 @@ public struct CompanionView:View {
 /// back to the search controls or stretching for the account menu.
 private struct InboxToolbar:View {
     let model:CompanionModel
+    var personal = false
     var body:some View {
         let mine = model.showingMyQueue
         HStack(spacing:4) {
-            tool(mine ? "Team inbox" : "My queue",short:mine ? "Team" : "Mine",
-                 icon:mine ? "tray.full.fill" : "person.fill",id:"MyQueue",
-                 count:mine ? model.pendingCount : model.myQueueCount,primary:true) {
-                model.toggleMyQueue()
-            }.accessibilityHint(mine ? "Show all open requests" : "Show open requests assigned to you")
+            if personal {
+                tool("Practice",short:"Try it",icon:"tray",id:"Practice") {
+                    model.openPracticeInbox()
+                }.accessibilityHint("Explore the sample team inbox")
+            } else {
+                tool(mine ? "Team inbox" : "My queue",short:mine ? "Team" : "Mine",
+                     icon:mine ? "tray.full.fill" : "person.fill",id:"MyQueue",
+                     count:mine ? model.pendingCount : model.myQueueCount,primary:true) {
+                    model.toggleMyQueue()
+                }.accessibilityHint(mine ? "Show all open requests" : "Show open requests assigned to you")
+            }
             tool("Drafts",short:"Drafts",icon:"doc.text",id:"Drafts",count:model.draftTotal) {
                 model.showsDrafts = true
             }
             #if os(iOS)
-            tool("Compose",short:"Write",icon:"square.and.pencil",id:"Compose") {
+            tool("Compose",short:"Write",icon:"square.and.pencil",id:"Compose",primary:personal) {
                 model.startRequest()
             }.accessibilityHint("Prepare a request to copy into ChatGPT")
             #else

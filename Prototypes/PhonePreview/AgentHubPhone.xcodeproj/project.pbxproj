@@ -15,8 +15,17 @@
 		4BE028E9804DD0DE497006C1 /* DeviceCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D65B70828FC1ED3E6DABEEC5 /* DeviceCompanion.swift */; };
 		66D420977E3040E59BB8CCD2 /* CompanionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28BE182DB0810D26DCFC19B5 /* CompanionModel.swift */; };
 		AB9A7EAA1731CA015344BA00 /* RequestCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE00 /* RequestCore.swift */; };
+		AB9A7EAA1731CA015344BA03 /* ProjectNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE03 /* ProjectNames.swift */; };
 		AB9A7EAA1731CA015344BA01 /* RequestPad.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE01 /* RequestPad.swift */; };
 		AB9A7EAA1731CA015344BA02 /* RequestPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE02 /* RequestPadView.swift */; };
+		AB9A7EAA1731CA015344BA04 /* RequestProjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE04 /* RequestProjects.swift */; };
+		AB9A7EAA1731CA015344BA05 /* ProjectChooser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE05 /* ProjectChooser.swift */; };
+		AB9A7EAA1731CA015344BA06 /* YourProjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE06 /* YourProjects.swift */; };
+		AB9A7EAA1731CA015344BA11 /* RememberNamesControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE11 /* RememberNamesControl.swift */; };
+		AB9A7EAA1731CA015344BA10 /* NameMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE10 /* NameMemory.swift */; };
+		AB9A7EAA1731CA015344BA09 /* DeviceNameKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE09 /* DeviceNameKey.swift */; };
+		AB9A7EAA1731CA015344BA08 /* NameFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE08 /* NameFile.swift */; };
+		AB9A7EAA1731CA015344BA07 /* ProjectScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9A7EAA1731CA015344FE07 /* ProjectScanner.swift */; };
 		7C66615EE87B0C5FB5AD978D /* AgentHubPhone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E866C930D125EDFF539B31 /* AgentHubPhone.swift */; };
 		8080491EE0E7BEEC2C71BD4D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B82A2BC03F7396B04778FB36 /* Assets.xcassets */; };
 		8B428F3BD8773A679CA718D2 /* SidebarSearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11981C902CB28D2DF0B2C722 /* SidebarSearchField.swift */; };
@@ -31,8 +40,17 @@
 		16E866C930D125EDFF539B31 /* AgentHubPhone.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AgentHubPhone.swift; sourceTree = "<group>"; };
 		28BE182DB0810D26DCFC19B5 /* CompanionModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompanionModel.swift; sourceTree = "<group>"; };
 		AB9A7EAA1731CA015344FE00 /* RequestCore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "../RequestCore/RequestCore.swift"; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE03 /* ProjectNames.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "../RequestCore/ProjectNames.swift"; sourceTree = "<group>"; };
 		AB9A7EAA1731CA015344FE01 /* RequestPad.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RequestPad.swift; sourceTree = "<group>"; };
 		AB9A7EAA1731CA015344FE02 /* RequestPadView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RequestPadView.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE04 /* RequestProjects.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RequestProjects.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE05 /* ProjectChooser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProjectChooser.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE06 /* YourProjects.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = YourProjects.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE11 /* RememberNamesControl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RememberNamesControl.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE10 /* NameMemory.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NameMemory.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE09 /* DeviceNameKey.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeviceNameKey.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE08 /* NameFile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NameFile.swift; sourceTree = "<group>"; };
+		AB9A7EAA1731CA015344FE07 /* ProjectScanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProjectScanner.swift; sourceTree = "<group>"; };
 		418A07B5C5E03E86EC745576 /* SidebarActivityRowContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SidebarActivityRowContent.swift; sourceTree = "<group>"; };
 		74E529F521F2AE6170349137 /* DeviceGate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeviceGate.swift; sourceTree = "<group>"; };
 		76ED1D9F3E1AD2206B2933E5 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
@@ -96,8 +114,17 @@
 			children = (
 				28BE182DB0810D26DCFC19B5 /* CompanionModel.swift */,
 				AB9A7EAA1731CA015344FE00 /* RequestCore.swift */,
+				AB9A7EAA1731CA015344FE03 /* ProjectNames.swift */,
 				AB9A7EAA1731CA015344FE01 /* RequestPad.swift */,
 				AB9A7EAA1731CA015344FE02 /* RequestPadView.swift */,
+				AB9A7EAA1731CA015344FE04 /* RequestProjects.swift */,
+				AB9A7EAA1731CA015344FE05 /* ProjectChooser.swift */,
+				AB9A7EAA1731CA015344FE06 /* YourProjects.swift */,
+				AB9A7EAA1731CA015344FE11 /* RememberNamesControl.swift */,
+				AB9A7EAA1731CA015344FE10 /* NameMemory.swift */,
+				AB9A7EAA1731CA015344FE09 /* DeviceNameKey.swift */,
+				AB9A7EAA1731CA015344FE08 /* NameFile.swift */,
+				AB9A7EAA1731CA015344FE07 /* ProjectScanner.swift */,
 				BD43174475244717687A33A2 /* CompanionSheets.swift */,
 				B329C5938B7CBABADB092732 /* CompanionView.swift */,
 				D65B70828FC1ED3E6DABEEC5 /* DeviceCompanion.swift */,
@@ -197,8 +224,17 @@
 				7C66615EE87B0C5FB5AD978D /* AgentHubPhone.swift in Sources */,
 				66D420977E3040E59BB8CCD2 /* CompanionModel.swift in Sources */,
 				AB9A7EAA1731CA015344BA00 /* RequestCore.swift in Sources */,
+				AB9A7EAA1731CA015344BA03 /* ProjectNames.swift in Sources */,
 				AB9A7EAA1731CA015344BA01 /* RequestPad.swift in Sources */,
 				AB9A7EAA1731CA015344BA02 /* RequestPadView.swift in Sources */,
+				AB9A7EAA1731CA015344BA04 /* RequestProjects.swift in Sources */,
+				AB9A7EAA1731CA015344BA05 /* ProjectChooser.swift in Sources */,
+				AB9A7EAA1731CA015344BA06 /* YourProjects.swift in Sources */,
+				AB9A7EAA1731CA015344BA11 /* RememberNamesControl.swift in Sources */,
+				AB9A7EAA1731CA015344BA10 /* NameMemory.swift in Sources */,
+				AB9A7EAA1731CA015344BA09 /* DeviceNameKey.swift in Sources */,
+				AB9A7EAA1731CA015344BA08 /* NameFile.swift in Sources */,
+				AB9A7EAA1731CA015344BA07 /* ProjectScanner.swift in Sources */,
 				CFD6EBF61E7B65B0DDDBF103 /* CompanionSheets.swift in Sources */,
 				4AD8AEBFC1BBC3555D260EB4 /* CompanionView.swift in Sources */,
 				4BE028E9804DD0DE497006C1 /* DeviceCompanion.swift in Sources */,
@@ -220,13 +256,13 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AgentHubPhone/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 0.5.1;
+				MARKETING_VERSION = 0.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.karimeldamaty.AgentHub.CompanionPreview;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -360,13 +396,13 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AgentHubPhone/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 0.5.1;
+				MARKETING_VERSION = 0.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.karimeldamaty.AgentHub.CompanionPreview;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

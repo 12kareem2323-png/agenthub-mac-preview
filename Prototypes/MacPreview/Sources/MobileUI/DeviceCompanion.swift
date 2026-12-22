@@ -32,7 +32,13 @@ public struct DeviceCompanion:View {
                 DeviceLockView(gate:gate)
             }
         }.onChange(of:gate.phase) { _,new in
-            if new == .open && inbox == nil { inbox = CompanionModel() }
+            if new == .open && inbox == nil {
+                #if os(iOS)
+                inbox = CompanionModel(nameFile:.onDevice())
+                #else
+                inbox = CompanionModel()
+                #endif
+            }
         }
         .onChange(of:phase) { _,now in
             if now == .background || (now == .inactive && gate.phase == .open) { secure() }

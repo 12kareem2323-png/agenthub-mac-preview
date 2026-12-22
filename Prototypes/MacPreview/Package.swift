@@ -29,7 +29,7 @@ let package = Package(
         .target(name: "MobileUI", dependencies: ["RequestCore"]),
         .target(name:"CInference",cxxSettings:includes,linkerSettings:libraries),
         .target(name:"LocalCompute",dependencies:["CInference","DemoModel"]),
-        .executableTarget(name: "AgentHubPreview", dependencies: ["DemoModel", "ChatLogin", "MobileUI", "LocalCompute"]),
+        .executableTarget(name: "AgentHubPreview", dependencies: ["DemoModel", "ChatLogin", "MobileUI", "LocalCompute", "RequestCore"]),
         .executableTarget(name: "PreviewCLI",dependencies: ["DemoModel"]),
         .testTarget(name:"LocalComputeTests",dependencies:["LocalCompute"]),
         .testTarget(name: "MobileTests",dependencies:["MobileUI","RequestCore"]),

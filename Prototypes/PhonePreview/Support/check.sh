@@ -7,7 +7,7 @@ sdk=()
 if path=$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null); then
     sdk=(-sdk "$path" -target arm64-apple-ios17.0)
 fi
-xcrun swiftc -frontend -parse ${sdk[@]+"${sdk[@]}"} AgentHubPhone/AgentHubPhone.swift ../MacPreview/Sources/MobileUI/*.swift ../MacPreview/Sources/RequestCore/RequestCore.swift
+xcrun swiftc -frontend -parse ${sdk[@]+"${sdk[@]}"} AgentHubPhone/AgentHubPhone.swift ../MacPreview/Sources/MobileUI/*.swift ../MacPreview/Sources/RequestCore/*.swift
 python3 - <<'PY'
 import json, plistlib, subprocess, struct
 from pathlib import Path
@@ -22,14 +22,17 @@ assert t["name"] == "AgentHubPhone"
 assert scheme.find(".//LaunchAction/BuildableProductRunnable/BuildableReference").attrib["BlueprintIdentifier"] == tid
 info = plistlib.loads(Path("AgentHubPhone/Info.plist").read_bytes())
 assert "Unlock" in info["NSFaceIDUsageDescription"]
+assert "when you tap Scan" in info["NSCameraUsageDescription"]
+assert {key for key in info if key.endswith("UsageDescription")} == {"NSCameraUsageDescription", "NSFaceIDUsageDescription"}
+assert "UIBackgroundModes" not in info
 assert info["UIApplicationSceneManifest"]["UIApplicationSupportsMultipleScenes"] is False
 for cfg in o[t["buildConfigurationList"]]["buildConfigurations"]:
     settings = o[cfg]["buildSettings"]
     assert settings["IPHONEOS_DEPLOYMENT_TARGET"] == "17.0"
     assert settings["TARGETED_DEVICE_FAMILY"] == "1,2"
-    assert settings["MARKETING_VERSION"] == "0.5.1" and str(settings["CURRENT_PROJECT_VERSION"]) == "6"
+    assert settings["MARKETING_VERSION"] == "0.6.0" and str(settings["CURRENT_PROJECT_VERSION"]) == "7"
     assert settings["ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME"] == "AccentColor"
-    assert "PREVIEW_QA" not in repr(settings)
+    assert "PREVIEW_QA" not in repr(data) and "LAYOUT_SCAN_FIXTURE" not in repr(data)
     assert "CODE_SIGN_ENTITLEMENTS" not in settings
 files = {}
 def resolve(group, base):
@@ -43,7 +46,7 @@ resolve(o[data["rootObject"]]["mainGroup"],Path("."))
 def sources(kind):
     phase, = [o[p] for p in t["buildPhases"] if o[p]["isa"] == kind]
     return {files[o[key]["fileRef"]] for key in phase["files"]}
-expected = {*Path("../MacPreview/Sources/MobileUI").glob("*.swift"), Path("AgentHubPhone/AgentHubPhone.swift"), Path("../MacPreview/Sources/RequestCore/RequestCore.swift")}
+expected = {*Path("../MacPreview/Sources/MobileUI").glob("*.swift"), Path("AgentHubPhone/AgentHubPhone.swift"), *Path("../MacPreview/Sources/RequestCore").glob("*.swift")}
 assert {p.resolve() for p in sources("PBXSourcesBuildPhase")} == {p.resolve() for p in expected}
 res = sources("PBXResourcesBuildPhase")
 assert res == {Path("AgentHubPhone/Assets.xcassets"), Path("../MacPreview/Support/Licenses"), Path("../MacPreview/Support/Ridge.png")}
@@ -52,7 +55,7 @@ assert Path("AgentHubPhone/Assets.xcassets/AccentColor.colorset/Contents.json").
 icon = Path("AgentHubPhone/Assets.xcassets/AppIcon.appiconset")
 png = (icon / json.loads((icon/"Contents.json").read_text())["images"][0]["filename"]).read_bytes()
 assert struct.unpack(">II", png[16:24]) == (1024, 1024) and png[25] == 2
-print("PASS",len(expected),"Swift files, app target, shared scheme, local notices, landscape artwork, accent, RGB icon, device types and Face ID description")
+print("PASS",len(expected),"Swift files, app target, shared scheme, local notices, landscape artwork, accent, RGB icon, device types and Face ID and camera descriptions")
 PY
 if xcrun --sdk iphonesimulator --show-sdk-path >/dev/null 2>&1; then
     work="${PHONE_BUILD_WORK:-$(mktemp -d "${TMPDIR:-/tmp}/AgentHubPhone.XXXXXXXX")}"
@@ -62,6 +65,7 @@ if xcrun --sdk iphonesimulator --show-sdk-path >/dev/null 2>&1; then
     xcrun swift Support/CheckArtwork.swift ../MacPreview/Support/Ridge.png "$app/Ridge.png"
     diff -qr ../MacPreview/Support/Licenses "$app/Licenses"
     test -x "$app/AgentHubPhone"
+    python3 Support/check-product.py "$app" iphonesimulator
     echo "PASS Simulator app, matching artwork and notices"
 else
     echo 'SKIP iOS build. Full Xcode and the iOS Simulator SDK are required.'

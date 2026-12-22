@@ -34,6 +34,11 @@ struct CommandSheet: View {
                 studio.addProject()
             },at:0)
         }
+        if studio.canChooseNames {
+            output.append(PaletteItem(icon:"iphone",label:"Project names for iPhone or iPad",context:"Review") {
+                studio.showNames()
+            })
+        }
         if studio.lab.canUndo {
             output.insert(PaletteItem(icon: "arrow.uturn.backward",label: "Undo last change",context: "Review") {
                 studio.review(.undo)

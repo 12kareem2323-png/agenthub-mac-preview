@@ -15,8 +15,8 @@ target.build_configurations.each do |config|
   settings['CODE_SIGN_STYLE'] = 'Automatic'
   settings['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.karimeldamaty.AgentHub.CompanionPreview'
   settings['PRODUCT_NAME'] = '$(TARGET_NAME)'
-  settings['MARKETING_VERSION'] = '0.5.1'
-  settings['CURRENT_PROJECT_VERSION'] = '6'
+  settings['MARKETING_VERSION'] = '0.6.0'
+  settings['CURRENT_PROJECT_VERSION'] = '7'
   settings['SWIFT_VERSION'] = '6.0'
   settings['INFOPLIST_FILE'] = 'AgentHubPhone/Info.plist'
   settings['GENERATE_INFOPLIST_FILE'] = 'NO'
@@ -34,6 +34,7 @@ Dir[File.join(src,'*.swift')].sort.each do |path|
   target.source_build_phase.add_file_reference(common.new_file(File.basename(path)))
 end
 target.source_build_phase.add_file_reference(common.new_file('../RequestCore/RequestCore.swift'))
+target.source_build_phase.add_file_reference(common.new_file('../RequestCore/ProjectNames.swift'))
 notices = project.main_group.new_file('../MacPreview/Support/Licenses')
 notices.last_known_file_type = 'folder'
 target.resources_build_phase.add_file_reference(notices)

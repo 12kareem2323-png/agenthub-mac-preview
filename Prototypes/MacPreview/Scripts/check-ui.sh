@@ -12,7 +12,7 @@ base=$(swift build "${config[@]}" --show-bin-path)
 swift Support/Icon.swift "$work/AppIcon.iconset"
 iconutil -c icns "$work/AppIcon.iconset" -o "$work/AppIcon.icns"
 bash Scripts/bundle.sh "$base/AgentHubPreview" "$work/QA.app" "$work/AppIcon.icns" qa
-for stage in device-lock account-tour account-clicks overview exercise launcher folder-batch host companion local-lab; do
+for stage in device-lock account-tour account-clicks overview exercise launcher folder-batch project-names host companion local-lab; do
     "$work/QA.app/Contents/MacOS/AgentHubPreview" "--$stage" 2>"$work/$stage.log" |
         python3 Scripts/frames.py "$work/$stage"
     if grep -E 'FAILED|MISSING|NO BITMAP|NO PNG' "$work/$stage.log"; then exit 1; fi

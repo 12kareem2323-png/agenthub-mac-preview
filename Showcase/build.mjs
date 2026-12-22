@@ -50,16 +50,24 @@ assert.ok(suffix,'Review the shared prompt footer');
 assert.deepEqual(templates.map(m=>m[1]),['ask','suggest','change','review']);
 const instructions=templates.map(m=>m[2]+suffix[1]);
 const css=read('theme.css').replaceAll('{{RIDGE}}',image('ridge.svg'));
-const scripts=['icons.js','demo.js','local.js','guide.js'].map(read);
+// These are the only titles used by the seven fixed sample codes. A title
+// change requires a matching re-export and verification with SampleCodes.swift.
+const sampleNames=['Wallet Studio','Atlas Studio','Beacon API'];
+assert.deepEqual(Array.from(read('demo.js').matchAll(/^  \{name:'([^']+)',code:/gm),m=>m[1]),sampleNames);
+const sampleCodes=Array.from({length:7},(_,i)=>image('sample-'+(i+1)+'.png'));
+assert.equal(new Set(sampleCodes).size,7);
+const scripts=['icons.js','demo.js','mobile.js','local.js','guide.js'].map(read);
 for (const code of scripts) {
     assert.doesNotMatch(code,/fetch\s*\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|document\.cookie|<\/script/i,
         'A demo program uses a network or persistence API');
 }
 const script=[
     "(()=>{'use strict';",
+    'const SAMPLE_CODES='+literal(sampleCodes)+';',
     'const PHONE_SHOT='+literal(image('phone.png'))+';',
     'const PAD_SHOT='+literal(image('ipad.png'))+';',
     'const MORE_SHOTS='+literal({mac:image('folders.png'),phone:image('compose.png'),pad:image('focus.png')})+';',
+    'const NAME_SHOTS='+literal({mac:image('names.png'),phone:image('scan.png'),pad:image('projects.png')})+';',
     'const REQUEST_TEMPLATES='+literal(instructions)+';',
     'const NOTES='+literal(notes)+';',
     'const MODEL_PROFILES='+literal(sizes)+';',

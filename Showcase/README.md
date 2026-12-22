@@ -1,8 +1,8 @@
 # AgentHub showcase
 
-The site includes three browser demos, a gallery from the Mac and simulator builds, a short architecture guide and a searchable index of 220 open-source projects. The examples live in the page’s memory. No account, live agent, file permission, installation or actual model is required.
+The site includes four browser demos, a gallery from the Mac and simulator builds, a short architecture guide and a searchable index of 220 open-source projects. The examples live in the page’s memory. No account, live agent, file permission, installation or actual model is required.
 
-The [chapter player](tour/index.html) is separate from the small offline demo. Open the [MP4](tour/Walkthrough.mp4) or the [illustrated guide](tour/GettingStarted.pdf) directly for offline viewing. The [captions](tour/Walkthrough.vtt) and text version cover all 13 scenes. No speech is required to follow the walkthrough.
+The [chapter player](tour/index.html) is separate from the small offline demo. Open the [MP4](tour/Walkthrough.mp4) or the [illustrated guide](tour/GettingStarted.pdf) directly for offline viewing. The [captions](tour/Walkthrough.vtt) and text version cover all 15 scenes. No speech is required to follow the walkthrough.
 
 ## Preview on your Mac
 
@@ -26,7 +26,7 @@ The build uses Node’s built-in tools to embed the local artwork, screenshots, 
 
 ## Gallery and walkthrough
 
-Open **Screens & tour**, select Mac, iPhone or iPad and use the two views for that device. Select a screenshot to enlarge it, then press Escape or choose Close to return. The gallery remembers the last view for each device while the page is open.
+Open **Screens & tour**, select Mac, iPhone or iPad and use the three views for that device. Select a screenshot to enlarge it, then press Escape or choose Close to return. The gallery remembers the last view for each device while the page is open.
 
 Use the synthetic examples from the test builds when refreshing the gallery. The source image names refer to the Mac UI check and Xcode attachment names in [the verification guide](../TESTING.md). Preserve each image’s aspect ratio.
 
@@ -34,19 +34,42 @@ Use the synthetic examples from the test builds when refreshing the gallery. The
 | --- | --- | --- |
 | Mac account tour · Workspace | mac.png | 1700 |
 | Mac folder batch · Choose | folders.png | 1000 |
+| Mac project names · Code | names.png | 1120 |
 | iPhone · Conversation | phone.png | 1250 |
 | iPhone · ComposeReady | compose.png | 1250 |
+| iPhone · ScanReview | scan.png | 1150 |
 | iPad · Conversation | ipad.png | 1270 |
 | iPad · Focus | focus.png | 1270 |
+| iPad · HomeWithDraft | projects.png | 1300 |
 
 Keep the generated examples free of personal data. Check the visible text, system banners and project labels before replacing a capture. The gallery uses embedded files. The chapter player loads a separate MP4 and caption track only on its own page.
 
 ## Try the examples
 
 - **Mac projects**. Change a Wallet Studio draft, switch to Study, then return to Personal. Switch between an example and your own note, then review the complete prompt.
+- Open **Phone & iPad**. Pick two names and review them. Choose **Add to demo**, write a different note under each project and switch accounts. Select **What if I quit?** to compare the two name retention settings without losing your example. This exercise uses sample names inside the page. It does not open the camera, clipboard or a real project.
 - **Team inbox**. Choose a quick reply or write a sample reply. Switch back and forth without losing it. Hand a request to Sam, undo the handoff and review a reply. Switch accounts during a review. The previous confirmation is no longer available.
 - **Local AI**. Compare 8, 16, 64 and 512 GB Macs. Simulate memory pressure, decline the download or give permission to see a prepared result. The example does not inspect your computer.
 - **Research**. Search by project name, code symbol or proposal. Filter by theme and follow a source line at its recorded revision.
+
+## Scan a sample from another screen
+
+Open [the phone demo](https://12kareem2323-png.github.io/agenthub-mac-preview/#phone-demo) on a Mac, or choose **Phone & iPad** in the offline copy. Choose one or more names, review them and select **Show QR code for the app**. In the native companion, open **Your projects → Add projects → Scan from Mac**. Review the names on the device. Use **Add to demo** if you only want to try the browser example.
+
+All seven choices are prebuilt pictures for the three fictional projects. The browser never encodes a draft, account, URL or personal text. The code has no expiry or verified author. It cannot grant access to a project. Closing the window or leaving the page hides the picture. A screenshot can still be scanned.
+
+To verify the checked-in images on a Mac, run these commands from the repository root. Use a new empty directory with `--generate` to make a fresh set. The tool refuses to overwrite an existing file.
+
+```bash
+work="$(mktemp -d)"
+swiftc -parse-as-library -swift-version 6 \
+    Prototypes/MacPreview/Sources/RequestCore/RequestCore.swift \
+    Prototypes/MacPreview/Sources/RequestCore/ProjectNames.swift \
+    Showcase/SampleCodes.swift -o "$work/sample-codes"
+"$work/sample-codes" --verify Showcase/media
+```
+
+The Chrome check below also captures all seven rendered symbols. Run `"$work/sample-codes" --verify "$tools/chrome/codes"` after that check to decode the browser output with Apple Vision and the same parser the app uses.
 
 ## Browser checks
 

@@ -19,8 +19,9 @@ tests.add_dependency(fixture)
     s['GENERATE_INFOPLIST_FILE']='YES'
     s['PRODUCT_NAME']='$(TARGET_NAME)'
     s['CURRENT_PROJECT_VERSION']='1'
-    s['MARKETING_VERSION']='0.5.1'
+    s['MARKETING_VERSION']='0.6.0'
     if target == fixture
+      s['SWIFT_ACTIVE_COMPILATION_CONDITIONS']='$(inherited) LAYOUT_SCAN_FIXTURE'
       s['INFOPLIST_KEY_UIApplicationSceneManifest_Generation']='YES'
       s['INFOPLIST_KEY_UILaunchScreen_Generation']='YES'
       s['INFOPLIST_KEY_UISupportedInterfaceOrientations']='UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeRight UIInterfaceOrientationLandscapeLeft'
@@ -43,6 +44,7 @@ Dir[File.join(src,'*.swift')].sort.each do |file|
   fixture.source_build_phase.add_file_reference(group.new_file(File.basename(file)))
 end
 fixture.source_build_phase.add_file_reference(group.new_file('../RequestCore/RequestCore.swift'))
+fixture.source_build_phase.add_file_reference(group.new_file('../RequestCore/ProjectNames.swift'))
 project.save
 scheme=Xcodeproj::XCScheme.new
 scheme.configure_with_targets(fixture,tests,launch_target:true)

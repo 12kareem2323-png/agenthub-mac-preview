@@ -38,7 +38,7 @@ struct RequestPadTests {
         let model = CompanionModel(), owner = model.account
         model.startRequest()
         model.requestPad?.update("Check the project layout")
-        model.requestPad = nil
+        model.requestWindow = nil
         #expect(model.draftTotal == 1)
         model.showsDrafts = true
         model.resumeRequest(owner:model.profiles[1].id)
@@ -60,7 +60,7 @@ struct RequestPadTests {
         let pad = try #require(model.requestPad)
         #expect(pad.draft.detail == "Check the project layout")
         #expect(pad.review == nil)
-        model.requestPad = nil
+        model.requestWindow = nil
         model.draftsDismissed()
         #expect(model.requestPad == nil)
     }
@@ -96,7 +96,7 @@ struct RequestPadTests {
         #expect(!reopened.copy(old,account:personal) { _ in Issue.record("Old ticket copied"); return true })
         #expect(!one.copy(old,account:personal) { _ in Issue.record("Closed sheet copied"); return true })
         reopened.clear()
-        model.requestPad = nil
+        model.requestWindow = nil
         #expect(!model.hasRequest)
         model.changeAccount(study)
         model.startRequest()
@@ -111,13 +111,13 @@ struct RequestPadTests {
             pad.update("Explain the queue")
             pad.preview()
             let ticket = try #require(pad.review)
-            if lock { model.clearOverlays() } else { model.requestPad = nil }
+            if lock { model.clearOverlays() } else { model.requestWindow = nil }
             #expect(pad.closed && pad.review == nil)
             #expect(!pad.copy(ticket,account:pad.owner) { _ in Issue.record("Inactive write"); return true })
             model.startRequest()
             #expect(model.requestPad?.draft.detail == "Explain the queue")
             #expect(model.requestPad?.review == nil)
-            model.requestPad = nil
+            model.requestWindow = nil
         }
     }
 

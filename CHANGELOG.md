@@ -1,5 +1,13 @@
 # Changes
 
+## 0.6.0 · 19 December 2026 · Your projects on iPhone and iPad
+
+- Open Your projects, type names in a batch and keep a separate draft under each project and account. Name a quick draft, switch projects, rename a project or remove an empty one. Practice work stays separate.
+- Select names on your Mac, review them and show a QR code. Tap Scan from Mac on iOS to review a copy. The camera is optional. A code cannot connect to the Mac or perform an action.
+- Choose whether to remember account nicknames and project names on this device. Saving starts off. The saved list is encrypted, excluded from backup where supported and protected by a device-only key. Drafts never enter it. Confirm before removing the list.
+- Added checks for interrupted saves, delayed scans, stale editor events, private search and app-only builds. The companion remains independent of the Mac network and inference code.
+- Explore four browser examples and nine annotated screens. Scan a sample code from the website or try a simulated restart and follow the [one-minute tour](Showcase/tour/index.html) or [guide](Showcase/tour/GettingStarted.pdf).
+
 ## 0.5.1 · 19 December 2026 · Projects and portable drafts
 
 - Select several folders in Finder, paste their paths and review a checked list. Fix conflicting names in place. Undo all the additions together. The app stores shortcuts and leaves your folders alone.

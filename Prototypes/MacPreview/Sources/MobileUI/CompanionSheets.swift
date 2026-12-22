@@ -127,6 +127,11 @@ struct MobileAccounts:View {
         Toggle("Hide names",isOn:$model.privacy)
             .accessibilityIdentifier("account.hide")
             .onChange(of:model.privacy) { _,_ in query = "" }
+        #if os(iOS)
+        if model.nameMemory.available && !searching {
+            RememberNamesControl(model:model)
+        }
+        #endif
         if model.profiles.count > 5 {
             HStack(spacing:8) {
                 Image(systemName:"magnifyingglass").foregroundStyle(Color.hubSecondary).accessibilityHidden(true)
@@ -169,7 +174,9 @@ struct MobileAccounts:View {
             }.buttonStyle(.plain).accessibilityIdentifier("account." + String(model.profiles.firstIndex(of:profile) ?? 0))
                 .accessibilityAddTraits(profile.id == model.account ? .isSelected : [])
         }
-        Text("Quitting the preview clears these names and drafts.").font(.footnote).foregroundStyle(Color.hubSecondary)
+        if !model.nameMemory.available {
+            Text(model.nameMemory.note).font(.footnote).foregroundStyle(Color.hubSecondary)
+        }
     }
 }
 
@@ -182,24 +189,38 @@ struct MobileDrafts:View {
             Label(model.accountTitle,systemImage:"person.crop.circle").font(.headline).foregroundStyle(Color.hubAccent)
             #if os(iOS)
             if model.hasRequest {
-                Button { model.resumeRequest(owner:owner) } label:{
-                    HStack(spacing:12) {
-                        Image(systemName:"square.and.pencil").font(.title2)
-                        VStack(alignment:.leading,spacing:4) {
-                            Text("Continue request").font(.headline)
-                            Text("Edit or copy into ChatGPT").font(.subheadline).foregroundStyle(Color.hubSecondary)
-                        }.multilineTextAlignment(.leading)
-                        Spacer()
-                        Image(systemName:"chevron.forward").font(.footnote)
-                    }.padding(15).contentShape(Rectangle())
-                        .background(Color.hubCard,in:RoundedRectangle(cornerRadius:16))
-                }.buttonStyle(.plain).foregroundStyle(Color.hubAccent)
-                    .accessibilityIdentifier("drafts.request")
+                if !model.draftsHere.isEmpty || model.requestRows.count > 1 {
+                    Text("Your requests").font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.hubSecondary).accessibilityAddTraits(.isHeader)
+                }
+                ForEach(model.requestRows) { row in
+                    Button { model.resumeRequest(owner:owner,project:row.id) } label:{
+                        HStack(spacing:12) {
+                            Image(systemName:row.isQuick ? "square.and.pencil" : "folder").font(.title2)
+                            VStack(alignment:.leading,spacing:4) {
+                                Text(verbatim:row.isQuick ? "Continue request" : row.title)
+                                    .font(.headline).fixedSize(horizontal:false,vertical:true)
+                                Text(verbatim:row.intent.rawValue).font(.subheadline)
+                                    .foregroundStyle(Color.hubSecondary).fixedSize(horizontal:false,vertical:true)
+                            }.multilineTextAlignment(.leading)
+                            Spacer(minLength:0)
+                            Image(systemName:"chevron.forward").font(.footnote)
+                        }.padding(15).frame(minHeight:52).contentShape(Rectangle())
+                            .background(Color.hubCard,in:RoundedRectangle(cornerRadius:16))
+                    }.buttonStyle(.plain).foregroundStyle(Color.hubAccent)
+                        .accessibilityIdentifier(row.isQuick ? "drafts.request" : "drafts.project.\(row.number)")
+                }
+                Label("Only on this device. Quitting clears your drafts.",systemImage:"lock")
+                    .font(.footnote).foregroundStyle(Color.hubSecondary).fixedSize(horizontal:false,vertical:true)
+                if !model.draftsHere.isEmpty {
+                    Text("Practice replies").font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.hubSecondary).accessibilityAddTraits(.isHeader)
+                }
             }
             #endif
             if model.draftsHere.isEmpty && !model.hasRequest {
                 ContentUnavailableView("No drafts here",systemImage:"square.and.pencil",
-                    description:Text("Start a reply in this account to continue it here."))
+                    description:Text("Write a request or start a practice reply to continue it here."))
                     .accessibilityIdentifier("drafts.empty")
             } else if !model.draftsHere.isEmpty {
                 if model.unfinishedCount > 1 {
@@ -309,6 +330,8 @@ struct MobileSetup:View {
             step(3,"Before leaving","Test over mobile data. Keep the Mac online, powered and awake. This demo can’t wake it.")
             Divider()
             #if os(iOS)
+            Label("Copy project names",systemImage:"qrcode.viewfinder").font(.headline)
+            Text("In AgentHub on your Mac, choose File → Project names for iPhone or iPad. Select and review names, then choose Show QR code. Here, tap Add projects and Scan from Mac. You can also type or paste names. This code doesn’t pair devices.").font(.callout)
             Label("Without pairing",systemImage:"square.and.pencil").font(.headline)
             Text("Use Compose to write and review a request. Copy it, then paste it into the right ChatGPT project on this device.").font(.callout)
             #endif

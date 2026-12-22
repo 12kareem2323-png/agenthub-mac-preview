@@ -46,15 +46,15 @@ async function check() {
         page.setDefaultTimeout(12000);
         await page.goto(base+root+'tour/',{waitUntil:'domcontentloaded'});
         const video = page.locator('video');
-        await page.waitForFunction(()=>document.querySelector('video').duration===52);
+        await page.waitForFunction(()=>document.querySelector('video').duration===60);
         assert(await video.evaluate(v=>v.paused && v.controls && v.playsInline));
         await video.evaluate(v=>{v.muted = true; v.querySelector('track').track.mode='showing';});
-        await page.waitForFunction(()=>document.querySelector('track').track.cues?.length===13);
+        await page.waitForFunction(()=>document.querySelector('track').track.cues?.length===15);
         const follow=page.locator('#follow');
         await follow.press('Enter');
         await page.waitForFunction(()=>document.querySelector('#current-line').textContent.includes('AgentHub'));
         const buttons = page.locator('button[data-start]');
-        assert.equal(await buttons.count(),6);
+        assert.equal(await buttons.count(),7);
         for(const [width,height] of [[1440,950],[820,1180],[390,844],[320,568]]) {
             await page.setViewportSize({width,height});
             await page.screenshot({path:join(output,'Tour'+width+'.png'),fullPage:true});
@@ -68,7 +68,7 @@ async function check() {
             assert.deepEqual(failed,[]);
             console.log('PASS',engine,width,'layout, touch targets and automated accessibility');
         }
-        for(const start of [0,8,16,28,36,44,16]) {
+        for(const start of [0,8,16,28,36,44,52,16]) {
             const button=page.locator('button[data-start="'+start+'"]');
             await button.focus();
             await button.press('Enter');
@@ -83,13 +83,22 @@ async function check() {
                 return cue && document.querySelector('#current-line').textContent===cue.text.replaceAll('\n',' ');
             },start);
         }
+        await video.evaluate(async v=>{v.currentTime=56.15; await v.play();});
+        await page.waitForFunction(()=>{
+            const v=document.querySelector('video');
+            const last=document.querySelector('track').track.cues?.[14];
+            return !v.paused && v.currentTime>56.3 && v.currentTime<60 &&
+                last && document.querySelector('#current-line').textContent===last.text.replaceAll('\\n',' ');
+        });
+        await page.waitForFunction(()=>document.querySelector('video').ended);
+        console.log('PASS',engine,'last cue and playback to the end');
         await follow.click();
         assert(await page.locator('#current-line').isHidden());
         await page.locator('summary').click();
         assert(await page.locator('details p').first().isVisible());
         assert.equal((await page.locator('.guide').getAttribute('href')),'GettingStarted.pdf');
         assert.deepEqual(problems,[]);
-        console.log('PASS',engine,'52s, 13 timed captions, keyboard play, six chapters, backwards seek, transcript');
+        console.log('PASS',engine,'60s, 15 timed captions, keyboard play, seven chapters, backwards seek, transcript');
         await page.addInitScript(()=>{HTMLMediaElement.prototype.canPlayType=()=>'';});
         await page.reload({waitUntil:'domcontentloaded'});
         assert(await page.locator('#chapter-menu').isHidden());
